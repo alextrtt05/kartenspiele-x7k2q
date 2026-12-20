@@ -1024,7 +1024,9 @@ async function fly(card,from,to,ms,faceUp){if(!from||!to)return;const el=faceCar
   try{await el.animate([{transform:'translate(0,0) scale(1.2)'},{transform:`translate(${b.x-a.x}px,${b.y-a.y}px) scale(1)`}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished;}catch(_){}
   el.remove();}
 async function bubble(i,text,ms){const r=seatRect(i);const d=document.createElement('div');d.className='bubble';d.textContent=text;document.body.appendChild(d);
-  d.style.left=Math.max(4,Math.min(window.innerWidth-100,r.left+r.width/2-45))+'px';d.style.top=(r.top+r.height/2-16)+'px';await sleep(ms);d.remove();}
+  // tatsächliche Breite messen und ganz ins Bild schieben (auch bei den Bots am Rand)
+  const w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(6,Math.min(window.innerWidth-w-6,r.left+r.width/2-w/2))+'px';
+  d.style.top=Math.max(6,Math.min(window.innerHeight-h-6,r.top+r.height/2-h/2))+'px';await sleep(ms);d.remove();}
 function setDiscardTop(card){const d=$('discPile');if(!d)return;const old=d.querySelector('.fc,.empty');const n=card?faceCard(card):Object.assign(document.createElement('div'),{className:'empty'});if(old)old.replaceWith(n);}
 function renderSnap(sn){if(!sn)return;const real={deck:G.deck,discard:G.discard,field:G.field,pl:G.players.map(q=>({hand:q.hand,out:q.out,firstDone:q.firstDone}))};
   try{G.deck={length:sn.deckLen};G.discard=sn.discard;G.field=sn.field;G.players.forEach((q,i)=>{q.hand=sn.hands[i];q.out=sn.out[i];q.firstDone=sn.firstDone[i];});render();}
