@@ -272,6 +272,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optl">Klopfen per</div>
  <div class="seg" id="kSeg"><div class="knob"></div><button data-v="btn">Knopf</button><button data-v="dbl">Doppeltipp</button></div>
  <div class="opth" id="kHint"></div>
+ <div class="optrow"><span>Hinweise und Meldungen anzeigen<br><small style="color:#9bb">Was du tun kannst und was gerade passiert ist</small></span><button class="sw on" id="hintsSw" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="bAdvClose">Fertig</button></div></div></div>
 <div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Rommé-Menü fortgesetzt werden.</p>
  <div class="btns"><button class="ib" id="bRules2">Regeln</button><button class="ib" id="bToMenu">Zum Rommé-Menü</button><button class="ib" id="bMenuClose">Weiterspielen</button></div></div></div>
@@ -1286,7 +1287,11 @@ try{const s=JSON.parse(localStorage.getItem('romme_set')||'{}');for(const k of [
   if(s.level&&LV.includes(s.level))lvlIdx=LV.indexOf(s.level);}catch(_){}
 lvlPos=lvlIdx;drawLevel();
 showLevel();
-const saveSet=()=>{try{localStorage.setItem('romme_set',JSON.stringify({nRounds:$('nRounds').value,kmode:$('kmode').value,level:LV[lvlIdx]}));}catch(_){}};
+let HINTS=true;try{const s=JSON.parse(localStorage.getItem('romme_set')||'{}');if(s.hints===false)HINTS=false;}catch(_){}
+const saveSet=()=>{try{localStorage.setItem('romme_set',JSON.stringify({nRounds:$('nRounds').value,kmode:$('kmode').value,level:LV[lvlIdx],hints:HINTS}));}catch(_){}};
+// Hinweise/Meldungen im Spiel ein- oder ausblenden
+function drawHints(){$('hintsSw').classList.toggle('on',HINTS);$('statusBox').style.visibility=HINTS?'':'hidden';}
+$('hintsSw').onclick=()=>{HINTS=!HINTS;saveSet();drawHints();};drawHints();
 // Runden: Plus/Minus, 0 = unendlich
 function drawRounds(bump){const n=+$('nRounds').value||0;$('rVal').textContent=n?n:'∞';$('rSub').textContent=n?(n===1?'Runde':'Runden'):'unendlich';
   $('rMinus').disabled=n<=0;$('rPlus').disabled=n>=20;if(bump){const b=$('rVal');b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),120);}}
