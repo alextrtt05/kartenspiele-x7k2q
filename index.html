@@ -233,6 +233,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  </div>
  <button class="ib big main" id="skResume">Letztes Spiel fortsetzen</button>
  <button class="ib big" id="skNew">Neues Spiel</button>
+ <button class="ib big" id="skTut">Tutorial</button>
 </div>
 <div class="scr" id="scrSkRules"><div class="hdr"><button class="ib" id="skRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Karten</h3><ul><li>32 Karten, 2 Spieler. Jeder hat 8 Stapel: unten 1 verdeckte, oben 1 offene Karte.</li><li>Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0. Zusammen 120.</li></ul>
@@ -1354,6 +1355,7 @@ $('tSk').onclick=openSkMenu;$('skHome').onclick=()=>showScr('scrHome');
 function skOpenGame(resume){skSave();const w=$('skWrap');w.innerHTML=`<iframe src="soldatenskat.html${resume?'?resume=1':''}" title="Soldatenskat"></iframe>`;w.classList.add('on');}
 $('skNew').onclick=()=>{try{localStorage.removeItem('sk_save');}catch(_){}skOpenGame(false);};
 $('skResume').onclick=()=>skOpenGame(true);
+$('skTut').onclick=()=>{skSave();const w=$('skWrap');w.innerHTML='<iframe src="soldatenskat.html?tutorial=1" title="Soldatenskat Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.sk==='exit'){$('skWrap').classList.remove('on');$('skWrap').innerHTML='';openSkMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');

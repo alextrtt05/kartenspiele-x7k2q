@@ -86,12 +86,30 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
 .lvl .marks span{width:70px;text-align:center;cursor:pointer}
 .lvl .marks span:first-child{text-align:left}.lvl .marks span:last-child{text-align:right}
 .lvl .marks span.on{font-weight:bold}
+
+/* Siegertreppchen */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:6px 0 10px}
+.pod{width:38%;text-align:center;opacity:0;animation:podIn .5s ease-out forwards}
+.pod .pn{font-weight:bold;font-size:15px}.pod .pp{font-size:12px;color:#9bb;margin-bottom:4px}
+.pod .pb{border-radius:8px 8px 0 0;display:flex;justify-content:center;padding-top:6px;font-size:22px;font-weight:bold;color:#1e3d2a;box-shadow:inset 0 -6px 0 #0002}
+.pod.p1 .pb{background:linear-gradient(#ffe27a,#e0b326)}.pod.p2 .pb{background:linear-gradient(#e6e9ec,#aeb5bb)}.pod.p1 .pn{color:#ffd54a}
+@keyframes podIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+/* Tutorial-Hinweis */
+#coach{position:absolute;left:6px;right:6px;bottom:2px;z-index:20;background:#fffbe8;color:#1e2a22;border:2px solid #ffd54a;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #000a;display:none;pointer-events:none}
+#coach.on{display:block;animation:pop .25s}
+#coach b{color:#7a4f00}
+#coach .cb{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#coach button{pointer-events:auto}
+#coachX{background:none;border:0;box-shadow:none;color:#8a8f88;font-size:12px;padding:2px 0;text-decoration:underline}
+#coachNext{font-size:14px;padding:5px 16px;background:#2e5e3e}
+#coach.act #coachNext{display:none}
+.tbtn.tut-hi,.pile.tut-hi .up{box-shadow:0 0 0 4px #ffd54a,0 0 16px 4px #ffd54acc!important}
 </style></head><body>
 <div id="app">
  <div id="top"><button class="ib" id="bMenu">☰</button><div class="info" id="info"></div><div id="trumpBadge">Trumpf <span class="sym">–</span></div></div>
  <div id="augBar"></div>
  <div class="zone" id="botZone"></div>
- <div id="mid"><div id="trumpMark"></div><div class="stack" id="stackBot"></div><div class="stack" id="stackMe"></div><div id="drop"><span>Karte hier ablegen</span></div><div id="trick"><div class="slot s1" id="slot1"></div><div class="slot s0" id="slot0"></div></div><div id="msg"></div></div>
+ <div id="mid"><div id="trumpMark"></div><div class="stack" id="stackBot"></div><div class="stack" id="stackMe"></div><div id="drop"><span>Karte hier ablegen</span></div><div id="coach"><div id="coachTxt"></div><div class="cb"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib" id="coachNext">Weiter</button></div></div><div id="trick"><div class="slot s1" id="slot1"></div><div class="slot s0" id="slot0"></div></div><div id="msg"></div></div>
  <div class="zone" id="myZone"></div>
 </div>
 <div class="ov" id="ovTrump"><div class="box"><h2>Trumpf wählen</h2><p>Schau dir deine 4 offenen Karten an. Was soll Trumpf sein?</p>
@@ -225,7 +243,8 @@ function render(){
     const L=(waitHuman&&p===HUMAN)?legal(S,HUMAN):[];
     for(let i=0;i<8;i++){const pl=S.piles[p][i];const d=document.createElement('div');d.className='pile';d.dataset.p=p;d.dataset.i=i;
       if(pl){if(pl.down)d.appendChild(cardEl(null,'down'));if(pl.up){const u=cardEl(pl.up,'up');d.appendChild(u);}
-        if(p===HUMAN&&waitHuman&&pl.up&&CFG.help){if(L.includes(pl.up))d.classList.add('play');else d.classList.add('dim');}}
+        if(TUT&&p===HUMAN&&waitHuman&&pl.up&&pl.up===tutWant)d.classList.add('tut-hi');
+        if(p===HUMAN&&waitHuman&&pl.up&&CFG.help){const okc=TUT&&tutWant?pl.up===tutWant:L.includes(pl.up);d.classList.add(okc?'play':'dim');}}
       z.appendChild(d);}}
   $('info').textContent=`Spiel ${gameNo}/${NG} · Du ${score[0]} : ${score[1]} Bot`;
   const ts=S.t==null?'–':SU[S.t],red=S.t===2||S.t===3;
@@ -293,43 +312,105 @@ async function playCard(p,c,fromRect){const i=S.piles[p].findIndex(x=>x.up===c);
     await Promise.all(res.flips.map(fp=>{const u2=pileEl(fp.p,fp.pi).querySelector('.up');if(!u2)return null;
       return u2.animate([{transform:'rotateY(-90deg)'},{transform:'none'}],{duration:220,easing:'ease-out'}).finished.catch(()=>{});}));}
   render();}
-async function runGame(){busy=true;gameNo++;const decl=(firstDecl+gameNo-1)%2;S=newState(decl);
+async function runGame(){busy=true;gameNo++;const decl=TUT?HUMAN:(firstDecl+gameNo-1)%2;S=newState(decl);
   msg('Karten werden gegeben …');render();
-  dealPart(S,0);await dealAnim(0);
+  if(TUT){await coach(TUT_TXT.start,true);tutDeal(0);}else dealPart(S,0);await dealAnim(0);
+  if(TUT)await coach(TUT_TXT.trump,true);
   // Trumpf wählen
-  if(decl===HUMAN){render();msg('Du sagst an.');$('ovTrump').classList.add('on');S.t=await new Promise(r=>{TRUMP_CB=r;});$('ovTrump').classList.remove('on');}
+  if(decl===HUMAN){render();msg('Du sagst an.');if(TUT)document.querySelector('#ovTrump [data-t="2"]').classList.add('tut-hi');$('ovTrump').classList.add('on');S.t=await new Promise(r=>{TRUMP_CB=r;});$('ovTrump').classList.remove('on');}
   else{msg('Der Bot sagt an …');await sleep(900);S.t=botTrump(S,BOT,LV);render();
     $('annSym').textContent=SU[S.t];$('annSym').className='s'+(S.t>=2?' red':'');$('annName').textContent=SUIT_NAME[S.t]+' ist Trumpf';$('announce').classList.add('on');await sleep(1900);$('announce').classList.remove('on');}
-  render();await sleep(500);dealPart(S,1);await dealAnim(1);
+  render();await sleep(500);if(TUT)tutDeal(1);else dealPart(S,1);await dealAnim(1);
+  if(TUT)await coach(TUT_TXT.augen,true);
   msg(decl===HUMAN?'Du spielst aus.':'Der Bot spielt aus.');
   await playLoop();}
 async function playLoop(){busy=true;
-  while(S.tricks<16){save();const p=toMove(S);
+  while(S.tricks<16){if(!TUT)save();const p=toMove(S);
+    if(TUT)await tutBefore(p);
     if(p===HUMAN){waitHuman=true;render();msg(CFG.mode==='tap'?(S.trick.length?'Tippe eine Karte an.':'Du bist dran – tippe eine Karte an.'):(S.trick.length?'Zieh eine Karte in die Mitte.':'Du bist dran – zieh eine Karte in die Mitte.'));const m=await new Promise(r=>{HUMAN_CB=r;});waitHuman=false;await playCard(HUMAN,m.card,m.from);}
-    else{render();await sleep(650);const c=botMove(S,BOT,LV);await playCard(BOT,c);}}
+    else{render();await sleep(650);const c=TUT?tutBotCard():botMove(S,BOT,LV);await playCard(BOT,c);}
+    if(TUT&&!S.trick.length)await tutAfter();}
   busy=false;endGame();}
 let TRUMP_CB=null,HUMAN_CB=null;
 async function dealAnim(part){// Stapel nacheinander einblenden
   const real=S.piles.map(P=>P.slice());const order=[];for(const p of [S.decl,1-S.decl])for(let i=0;i<4;i++)order.push([p,part*4+i]);
   for(const P of S.piles)for(let i=part*4;i<part*4+4;i++)P[i]=undefined;render();
   for(const [p,i] of order){S.piles[p][i]=real[p][i];render();const e=pileEl(p,i);if(e)e.animate([{opacity:0,transform:'translateY(-20px) scale(.8)'},{opacity:1,transform:'none'}],{duration:220});await sleep(110);}}
+
+// ================= Tutorial: feste Kartenverteilung, erste 6 Stiche mit Hinweisen, Rest frei =================
+const TUT=/tutorial=1/.test(location.search),TST={};
+const TC=s=>{const m=s.match(/^([♣♠♥♦])(10|[789BDKA])$/);return{s:SU.indexOf(m[1]),r:RK.indexOf(m[2])};};
+let TK={};// Name → Karte
+function tutBuild(){const pool=makeDeck();const take=s=>{const k=TC(s);const i=pool.findIndex(c=>c.s===k.s&&c.r===k.r);return pool.splice(i,1)[0];};
+  const name=(k,s)=>TK[k]=take(s);
+  // Du: oben ♣B ♥A ♥10 ♥K | ♠A ♣8 ♥7 ♦9 ; unter ♠A liegt ♣K
+  const myUp=[name('cB','♣B'),name('hA','♥A'),name('h10','♥10'),name('hK','♥K'),name('sA','♠A'),name('c8','♣8'),name('h7','♥7'),name('d9','♦9')];
+  // Bot: oben ♠7 ♣10 ♥8 ♦A | ♠K ♣D ♦8 ♣9
+  const botUp=[name('s7','♠7'),name('c10','♣10'),name('h8','♥8'),name('dA','♦A'),name('sK','♠K'),name('cD','♣D'),name('d8','♦8'),name('c9','♣9')];
+  const cK=name('cK','♣K');
+  // restliche Karten zufällig, aber: unter deinen Karten kein Kreuz und unter ♣8 kein Pik (damit die Beispiele passen)
+  const rest=shuffle(pool);const pick=ok=>{const i=rest.findIndex(ok);return rest.splice(i,1)[0];};
+  const myDown=[];for(let i=0;i<8;i++)myDown.push(i===4?cK:pick(c=>c.s!==0&&!(i===5&&c.s===1)));
+  const botDown=[];for(let i=0;i<8;i++)botDown.push(rest.pop());
+  TST.full=[myUp.map((u,i)=>({up:u,down:myDown[i]})),botUp.map((u,i)=>({up:u,down:botDown[i]}))];}
+function tutDeal(part){if(!TST.full)tutBuild();for(const p of [0,1])for(let i=part*4;i<part*4+4;i++)S.piles[p][i]={...TST.full[p][i]};}
+// Pro Stich: was du spielen sollst (h) und was der Bot spielt (b)
+const TUT_PLAN=[
+ {h:'sA',b:'s7',t:'Du spielst aus. Spiel dein <b>♠A</b> (11 Augen). Der Bot hat Pik offen liegen und <b>muss bedienen</b>.'},
+ {h:'c8',b:'c10',t:'Spiel die <b>♣8</b> aus – sie ist 0 Augen wert. Mal sehen, was der Bot macht.'},
+ {b:'sK',h:'h7',t:'Der Bot spielt <b>♠K</b> aus. Du hast kein Pik mehr offen – also darfst du <b>stechen</b>: Leg die <b>♥7</b>. Herz ist Trumpf und schlägt jede andere Farbe.'},
+ {h:'cB',b:'h8',t:'Die <b>Buben</b> sind immer die höchsten Trümpfe, der ♣B ist der allerhöchste. Spiel den <b>♣B</b> aus – der Bot muss Trumpf bedienen.'},
+ {h:'d9',b:'dA',t:'Spiel die <b>♦9</b> aus. Nicht jeder Stich lässt sich gewinnen.'},
+ {b:'cD',h:'cK',t:'Der Bot spielt <b>♣D</b> aus. <b>Bedienpflicht:</b> Du hast Kreuz offen (den aufgedeckten ♣K), also musst du Kreuz legen. Leg den <b>♣K</b> – er ist höher als die Dame.'}];
+const TUT_AFTER=[
+ 'Stich gewonnen: ♠A + ♠7 = 11 Augen. Unter deinem ♠A lag eine verdeckte Karte – sie wurde gerade <b>aufgedeckt</b> (♣K) und ist jetzt spielbar.',
+ 'Der Bot hat mit der ♣10 gestochen (10 Augen). Wer den Stich gewinnt, <b>spielt als Nächster aus</b> – jetzt ist der Bot dran.',
+ 'Mit Trumpf gestochen! ♠K + ♥7 = 4 Augen für dich. Du spielst wieder aus.',
+ 'Der ♣B hat den Stich geholt. Achte darauf: Bube gehört zum Trumpf, nicht zu Kreuz.',
+ 'Das ♦A des Bots war höher (11 Augen für ihn). Er spielt jetzt aus.',
+ 'Richtig bedient und gewonnen: ♣D + ♣K = 7 Augen.'];
+const TUT_TXT={
+ start:'<b>Soldatenskat</b> spielt man zu zweit. Jeder bekommt 8 Stapel: unten eine <b>verdeckte</b>, oben eine <b>offene</b> Karte. Zuerst werden 4 Stapel ausgeteilt …',
+ trump:'Du bist <b>Ansager</b>: Du wählst jetzt den Trumpf – nach deinen ersten 4 offenen Karten. Du hast ♥A, ♥10, ♥K und den ♣B (Buben sind immer Trumpf). Wähle gleich <b>♥</b>.',
+ augen:'Jetzt liegen alle Karten. <b>Augen:</b> Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0 – zusammen 120. Als Ansager brauchst du <b>mindestens 61</b>.',
+ free:'Das waren die Grundlagen! Den Rest spielst du <b>allein</b>. Gelb markiert sind die Karten, die du spielen darfst. Hol dir die 61 Augen!'};
+let coachCB=null;
+function coach(html,wait){const c=$('coach');$('coachTxt').innerHTML=html;c.classList.toggle('act',!wait);c.classList.remove('on');void c.offsetWidth;c.classList.add('on');msg('');
+  if(!wait)return Promise.resolve();return new Promise(r=>{coachCB=r;});}
+$('coachNext').onclick=()=>{if(coachCB){const r=coachCB;coachCB=null;$('coach').classList.remove('on');r();}};
+$('coachX').onclick=()=>exitToMenu();
+let tutWant=null;
+async function tutBefore(p){const k=S.tricks;tutWant=null;document.querySelectorAll('.tut-hi').forEach(e=>e.classList.remove('tut-hi'));
+  if(k<TUT_PLAN.length){const pl=TUT_PLAN[k];if(!S.trick.length)await coach(pl.t,false);if(p===HUMAN){tutWant=TK[pl.h];}}
+  else if(k===TUT_PLAN.length&&!S.trick.length&&!TST.freeShown){TST.freeShown=true;await coach(TUT_TXT.free,true);}}
+function tutBotCard(){const k=S.tricks;return k<TUT_PLAN.length?TK[TUT_PLAN[k].b]:botMove(S,BOT,'leicht');}
+async function tutAfter(){const k=S.tricks-1;if(k<TUT_AFTER.length)await coach(TUT_AFTER[k],true);}
+function tutCheck(card){if(!TUT||!tutWant||card===tutWant)return null;return'Im Tutorial: spiel die markierte Karte '+cname(tutWant)+'.';}
 // ---------- Speichern / Fortsetzen ----------
 function save(between){try{localStorage.setItem('sk_save',JSON.stringify({S:{...S,deck:[]},gameNo,NG,score,firstDecl,LV,between:!!between}));}catch(_){}}
 function clearSave(){try{localStorage.removeItem('sk_save');}catch(_){}}
-function exitToMenu(){if(S&&!seriesOver)save(S.tricks>=16);
+function exitToMenu(){if(S&&!seriesOver&&!TUT)save(S.tricks>=16);
   if(window.parent!==window)window.parent.postMessage({sk:'exit'},'*');else location.reload();}
 let seriesOver=false;
-function endGame(){const w=winnerOf(S);score[w]++;render();setTimeout(renderStacks,60);
-  if(gameNo>=NG){seriesOver=true;clearSave();}else save(true);const me=S.aug[0],bot=S.aug[1];
+function endGame(){const w=winnerOf(S);score[w]++;render();setTimeout(renderStacks,60);$('coach').classList.remove('on');
+  if(TUT){seriesOver=true;}else if(gameNo>=NG){seriesOver=true;clearSave();}else save(true);const me=S.aug[0],bot=S.aug[1];
   const declTxt=S.decl===HUMAN?'Du warst Ansager':'Der Bot war Ansager';
   $('endTitle').textContent=w===HUMAN?'Spiel gewonnen! 🎉':'Spiel verloren';
   let body=`<p>${declTxt} (Trumpf: ${tname(S.t)}).</p><table><tr><th></th><th>Augen</th><th>Punkte gesamt</th></tr><tr><td>Du</td><td>${me}</td><td>${score[0]}</td></tr><tr><td>Bot</td><td>${bot}</td><td>${score[1]}</td></tr></table>`;
   if(me===60)body+='<p style="font-size:13px;color:#9bb">60:60 – der Gegenspieler des Ansagers gewinnt.</p>';
   const b=$('endBtns');b.innerHTML='';const add=(t,f,main)=>{const x=document.createElement('button');x.className='ib'+(main?' big main':'');x.textContent=t;x.onclick=f;b.appendChild(x);};
-  if(gameNo<NG){add('Nächstes Spiel',()=>{$('ovEnd').classList.remove('on');runGame();},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+  if(TUT){$('endTitle').textContent=(w===HUMAN?'Gewonnen! ':'')+'Tutorial geschafft 🎉';
+    body=`<p>Du hast <b>${me}</b> Augen geholt, der Bot <b>${bot}</b>. Als Ansager brauchst du mindestens 61 – bei 60:60 gewinnt der Gegenspieler. In einer normalen Partie gibt jedes gewonnene Spiel 1 Punkt.</p>`;
+    add('Neues Spiel',()=>{location.href='soldatenskat.html';},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+  else if(gameNo<NG){add('Nächstes Spiel',()=>{$('ovEnd').classList.remove('on');runGame();},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
   else{$('endTitle').textContent=score[0]>score[1]?'Du gewinnst die Partie! 🏆':score[0]<score[1]?'Der Bot gewinnt die Partie':'Unentschieden';
     add('Neue Partie',()=>{$('ovEnd').classList.remove('on');newSeries();},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+  if(gameNo>=NG||TUT)body=podium(TUT?[S.aug[0]>=S.aug[1]?1:0,S.aug[1]>S.aug[0]?1:0]:score,TUT?'Augen':'Punkte')+body;
   $('endBody').innerHTML=body;$('ovEnd').classList.add('on');}
+// Treppchen für 2 Spieler: Platz 1 in der Mitte, Platz 2 links; bei Gleichstand beide Platz 1
+function podium(sc,unit){const pts=TUT?S.aug:sc;const names=['Du','Bot'];const first=pts[0]>=pts[1]?0:1,second=1-first,tie=pts[0]===pts[1];
+  const step=(p,pl,h,d)=>`<div class="pod p${pl}" style="animation-delay:${d}s"><div class="pn">${pl===1?'👑 ':''}${names[p]}</div><div class="pp">${pts[p]} ${pts[p]===1&&unit==='Punkte'?'Punkt':unit}</div><div class="pb" style="height:${h}px">${pl}</div></div>`;
+  return`<div class="podium">${step(second,tie?1:2,tie?84:58,0)}${step(first,1,84,0.35)}</div>`;}
 // ---------- Bedienung ----------
 // Karte nach oben ziehen zum Spielen (großzügig: es reicht, sie ein Stück nach oben zu ziehen)
 let DR=null;
@@ -337,6 +418,7 @@ let DR=null;
 // Antippen-Modus: Karte antippen, sie fliegt in die Mitte
 $('myZone').addEventListener('click',e=>{if(CFG.mode!=='tap'||!waitHuman||!HUMAN_CB)return;const up=e.target.closest('.pile .up');if(!up)return;
   const pl=S.piles[HUMAN][+up.closest('.pile').dataset.i];if(!pl||!pl.up)return;
+  const te=tutCheck(pl.up);if(te){msg(te);return;}
   if(!legal(S,HUMAN).includes(pl.up)){msg('Du musst die ausgespielte Farbe bedienen.');up.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return;}
   const cb=HUMAN_CB;HUMAN_CB=null;cb({card:pl.up,from:null});});
 $('myZone').addEventListener('pointerdown',e=>{if(CFG.mode!=='drag'||!waitHuman||!HUMAN_CB)return;const up=e.target.closest('.pile .up');if(!up)return;
@@ -349,13 +431,14 @@ $('myZone').addEventListener('pointermove',e=>{if(!DR)return;DR.g.style.left=(DR
 async function dropEnd(e){if(!DR)return;const d=DR;DR=null;const g=d.g,gr=g.getBoundingClientRect();
   $('drop').classList.remove('over','show');
   const far=overDrop(e.clientX,e.clientY);
-  const ok=far&&legal(S,HUMAN).includes(d.card)&&HUMAN_CB;
+  const te=far?tutCheck(d.card):null;if(te)msg(te);
+  const ok=far&&!te&&legal(S,HUMAN).includes(d.card)&&HUMAN_CB;
   if(ok){g.remove();const cb=HUMAN_CB;HUMAN_CB=null;cb({card:d.card,from:gr});return;}
-  if(far)msg('Du musst die ausgespielte Farbe bedienen.');
+  if(far&&!te)msg('Du musst die ausgespielte Farbe bedienen.');
   try{await g.animate([{left:gr.left+'px',top:gr.top+'px'},{left:d.r.left+'px',top:d.r.top+'px'}],{duration:180,easing:'ease-out',fill:'forwards'}).finished;}catch(_){}
   g.remove();d.up.style.visibility='';}
 $('myZone').addEventListener('pointerup',dropEnd);$('myZone').addEventListener('pointercancel',dropEnd);
-document.querySelectorAll('#ovTrump [data-t]').forEach(b=>b.onclick=()=>{if(!TRUMP_CB)return;const v=b.dataset.t;const cb=TRUMP_CB;TRUMP_CB=null;cb(v==='G'?'G':+v);});
+document.querySelectorAll('#ovTrump [data-t]').forEach(b=>b.onclick=()=>{if(!TRUMP_CB)return;const v=b.dataset.t;if(TUT&&v!=='2'){msg('Im Tutorial: wähle ♥ als Trumpf.');return;}const cb=TRUMP_CB;TRUMP_CB=null;cb(v==='G'?'G':+v);});
 
 $('bMenu').onclick=()=>$('ovMenu').classList.add('on');$('bClose').onclick=()=>$('ovMenu').classList.remove('on');
 $('bQuit').onclick=()=>{$('ovMenu').classList.remove('on');exitToMenu();};
@@ -363,7 +446,7 @@ const openRules=()=>$('ovRules').classList.add('on');$('bRules2').onclick=()=>{$
 $('bRulesClose').onclick=()=>$('ovRules').classList.remove('on');
 function newSeries(){clearSave();seriesOver=false;gameNo=0;score=[0,0];firstDecl=Math.random()<0.5?0:1;runGame();}
 // Start: ?resume=1 setzt das gespeicherte Spiel fort, sonst neue Partie
-(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('sk_save')||'null');}catch(_){}}
+(function boot(){if(TUT){CFG.help=true;S=newState(0);render();gameNo=0;NG=1;score=[0,0];runGame();return;}let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('sk_save')||'null');}catch(_){}}
   if(sv){S=sv.S;gameNo=sv.gameNo;NG=sv.NG;score=sv.score;firstDecl=sv.firstDecl;LV=sv.LV||LV;
     if(sv.between){render();if(gameNo<NG)runGame();else newSeries();}else{render();playLoop();}}
   else{S=newState(0);render();newSeries();}})();
