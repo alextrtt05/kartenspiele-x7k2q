@@ -922,8 +922,8 @@ function handCard(c){const d=document.createElement('div');d.className='hc';
   else{if(c.s>=2)d.classList.add('red');d.innerHTML=`<div class="ci"><b>${RL[c.r]}</b><span>${SUITS[c.s]}</span></div><div class="cc">${SUITS[c.s]}</div>`;}return d;}
 // Handkarten 50 % größer als Tischkarten (96×141)
 const HCW=96,HCH=141;
-// Bei sehr vielen Karten werden sie etwas schmaler, damit die Ecken lesbar bleiben
-function handGeom(n){const W=$('myhand').clientWidth||360,M=56;const cw=Math.round(Math.max(72,Math.min(HCW,W-M-19*(n-1))));const ch=Math.round(cw*HCH/HCW);
+// Handkarten immer gleich groß
+function handGeom(n){const W=$('myhand').clientWidth||360,M=56;const cw=HCW;const ch=Math.round(cw*HCH/HCW);
   const step=n>1?Math.min(cw*0.5,(W-cw-M)/(n-1)):0;
   const total=step*Math.max(0,n-1)+cw;return{cw,ch,step,left0:(W-total)/2,maxA:Math.min(24,n*2),n};}
 function cardPos(g,i){const t=g.n>1?i/(g.n-1)*2-1:0;return{x:g.left0+i*g.step,a:t*g.maxA/2,y:t*t*18};}
