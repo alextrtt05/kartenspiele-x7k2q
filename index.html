@@ -139,7 +139,14 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 #scrRules{z-index:93}
 .rules{width:100%;max-width:420px;font-size:14px;line-height:1.45}
 .rules h3{margin:14px 0 4px;font-size:15px;color:#ffd54a}.rules p{margin:4px 0}.rules ul,.rules ol{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
-#ovAdv{z-index:92}
+#ovAdv,#ovSkAdv{z-index:92}
+#scrSkRules{z-index:93}
+#skWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
+#skWrap.on{display:block}#skWrap iframe{width:100%;height:100%;border:0;display:block}
+.optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;font-size:15px}
+.sw{width:52px;height:30px;border-radius:15px;background:#0f2016;border:1px solid #4a8a5a;position:relative;padding:0;flex-shrink:0;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#9bb;transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .2s}
+.sw.on{background:#ffd54a55}.sw.on i{transform:translateX(22px);background:#ffd54a}
 .optl{font-size:15px;margin:14px 0 8px}
 .stepper{display:flex;align-items:center;gap:12px}
 .stp{width:48px;height:48px;border-radius:50%;font-size:26px;padding:0;line-height:1}
@@ -187,6 +194,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 </style></head><body>
 <div class="scr on" id="scrHome"><div class="hdr homehdr"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
+ <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Soldatenskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
 <div class="scr" id="scrRomme"><div class="hdr"><button class="ib" id="bHome">‹</button><h1>Rommé</h1><button class="ib qbtn" id="bRules" aria-label="Regeln">?</button></div>
@@ -215,6 +223,33 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 </div>
 <div id="coach"><div id="coachTxt"></div><div class="cbtns"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 <div id="ghost"></div><div id="toast"></div>
+<div class="scr" id="scrSk"><div class="hdr"><button class="ib" id="skHome">‹</button><h1>Soldatenskat</h1><button class="ib qbtn" id="skRulesBtn" aria-label="Regeln">?</button></div>
+ <div class="panel">
+  <div style="font-size:15px;margin-top:6px">Schwierigkeitsgrad</div>
+  <div class="lvl" id="skLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="skLvlTrk"><div class="bar"></div><div class="fill" id="skLvlFill"></div>
+   <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="skLvlThumb"></div></div>
+   <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
+  <button class="ib advbtn" id="skAdvBtn">⚙ Erweiterte Einstellungen</button>
+ </div>
+ <button class="ib big main" id="skResume">Letztes Spiel fortsetzen</button>
+ <button class="ib big" id="skNew">Neues Spiel</button>
+</div>
+<div class="scr" id="scrSkRules"><div class="hdr"><button class="ib" id="skRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
+<h3>Karten</h3><ul><li>32 Karten, 2 Spieler. Jeder hat 8 Stapel: unten 1 verdeckte, oben 1 offene Karte.</li><li>Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0. Zusammen 120.</li></ul>
+ <h3>Trumpf</h3><ul><li>Nach den ersten 4 Stapeln wählt der Ansager die Trumpffarbe (♣, ♠, ♥ oder ♦).</li><li>Die 4 Buben sind immer die höchsten Trümpfe (♣ > ♠ > ♥ > ♦), danach die Trumpffarbe: A, 10, K, D, 9, 8, 7.</li><li>Der Ansager wechselt jedes Spiel.</li></ul>
+ <h3>Spielen</h3><ul><li>Der Ansager spielt den ersten Stich aus. Gespielt wird nur mit offenen Karten.</li><li>Die ausgespielte Farbe muss bedient werden (Buben zählen zum Trumpf). Wer nicht bedienen kann, darf stechen oder abwerfen.</li><li>Höchster Trumpf gewinnt, sonst die höchste Karte der ausgespielten Farbe. Der Gewinner bekommt die Augen und spielt als Nächster aus.</li><li>Nach jedem Stich wird die verdeckte Karte unter einer gespielten Karte aufgedeckt.</li></ul>
+ <h3>Bedienung</h3><ul><li>Karte gedrückt halten und auf die Ablagefläche in der Mitte ziehen (gestrichelter Rahmen). Alternativ in den Einstellungen „Antippen“ wählen: Dann reicht ein Tipp auf die Karte.</li><li>Die Hilfe (gelbe Markierung spielbarer Karten) lässt sich in den Einstellungen im Soldatenskat-Menü ausschalten.</li></ul>
+ <h3>Gewinnen</h3><ul><li>Der Ansager braucht mindestens 61 Augen. Bei 60:60 gewinnt der Gegenspieler.</li><li>Jedes gewonnene Spiel gibt 1 Punkt.</li><li>Deine gewonnenen Stiche liegen rechts (rote Rückseite), die des Bots links (blau).</li></ul>
+ </div></div>
+<div class="ov" id="ovSkAdv"><div class="box"><h2>Erweiterte Einstellungen</h2>
+ <div class="optl">Spiele pro Partie</div>
+ <div class="stepper"><button class="ib stp" id="skGMinus">−</button><div class="stv"><b id="skGVal">5</b><small id="skGSub">Spiele</small></div><button class="ib stp" id="skGPlus">+</button></div>
+ <div class="optl">Karten legen per</div>
+ <div class="seg" id="skModeSeg"><div class="knob"></div><button data-v="drag">Ziehen</button><button data-v="tap">Antippen</button></div>
+ <div class="optrow"><span>Hilfe: spielbare Karten hervorheben</span><button class="sw" id="skHelp" role="switch"><i></i></button></div>
+ <div class="optrow"><span>Augen-Zähler anzeigen</span><button class="sw" id="skAug" role="switch"><i></i></button></div>
+ <div class="btns"><button class="ib" id="skAdvClose">Fertig</button></div></div></div>
+<div id="skWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Ziel</h3><p>Als Erster alle Karten loswerden. Wer am Ende über alle Runden die wenigsten Punkte hat, gewinnt.</p>
 <h3>Karten</h3><p>2 Kartenspiele mit 6 Jokern (110 Karten). Jeder bekommt 12 Karten, der Startspieler 13. Er zieht in seinem ersten Zug nicht.</p>
@@ -1233,7 +1268,7 @@ const C3=[[67,160,71],[253,216,53],[229,57,53]];
 function lvlColor(x){const a=Math.min(1,Math.floor(x)),t=x-a,c=C3[a].map((v,i)=>Math.round(v+(C3[a+1][i]-v)*t));return`rgb(${c})`;}
 function drawLevel(){const x=Math.max(0,Math.min(2,lvlPos)),col=lvlColor(x),pc=x*50+'%';
   $('lvlFill').style.width=pc;$('lvlFill').style.background=col;$('lvlThumb').style.left=pc;$('lvlThumb').style.background=col;
-  const near=Math.round(x);document.querySelectorAll('.lvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===near);s.style.color=i===near?col:'';});
+  const near=Math.round(x);document.querySelectorAll('#lvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===near);s.style.color=i===near?col:'';});
   $('lvl').setAttribute('aria-valuenow',near);}
 function animLevel(to){cancelAnimationFrame(lvlAnim);const from=lvlPos,t0=performance.now(),D=200+Math.abs(to-from)*120;
   const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);lvlPos=from+(to-from)*e;drawLevel();if(k<1)lvlAnim=requestAnimationFrame(f);};lvlAnim=requestAnimationFrame(f);}
@@ -1245,7 +1280,7 @@ function showLevel(){BOT_LEVEL=LV[lvlIdx];}
     const up=()=>{$('lvl').removeEventListener('pointermove',mv);$('lvl').removeEventListener('pointerup',up);$('lvl').removeEventListener('pointercancel',up);
       $('lvl').classList.remove('drag');setLevel(Math.round(lvlPos),true);};
     $('lvl').addEventListener('pointermove',mv);$('lvl').addEventListener('pointerup',up);$('lvl').addEventListener('pointercancel',up);});
-  document.querySelectorAll('.lvl .marks span').forEach(s=>s.addEventListener('click',()=>setLevel(+s.dataset.v,true)));}
+  document.querySelectorAll('#lvl .marks span').forEach(s=>s.addEventListener('click',()=>setLevel(+s.dataset.v,true)));}
 try{const s=JSON.parse(localStorage.getItem('romme_set')||'{}');for(const k of ['nRounds','kmode'])if(s[k]!=null)$(k).value=s[k];
   if(s.level&&LV.includes(s.level))lvlIdx=LV.indexOf(s.level);}catch(_){}
 lvlPos=lvlIdx;drawLevel();
@@ -1281,9 +1316,45 @@ function hasSave(){try{return!!localStorage.getItem('romme_save');}catch(_){retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('pagehide',saveGame);
 // ---------- Bildschirme ----------
-function showScr(id){for(const s of ['scrHome','scrRomme'])$(s).classList.toggle('on',s===id);}
+function showScr(id){for(const s of ['scrHome','scrRomme','scrSk'])$(s).classList.toggle('on',s===id);}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
+
+// ================= Soldatenskat: Menü (Hub) und Spiel im eigenen Rahmen =================
+const SKD={level:'mittel',games:5,mode:'drag',help:true,aug:true};
+let SKC=Object.assign({},SKD);try{Object.assign(SKC,JSON.parse(localStorage.getItem('sk_set')||'{}'));}catch(_){}
+const skSave=()=>{try{localStorage.setItem('sk_set',JSON.stringify(SKC));}catch(_){}};
+const skHasSave=()=>{try{return!!localStorage.getItem('sk_save');}catch(_){return false;}};
+// eigener Schwierigkeitsregler (gleiches Verhalten wie bei Rommé)
+let skPos=LV.indexOf(SKC.level),skAnim=0;
+function skDraw(){const x=Math.max(0,Math.min(2,skPos)),col=lvlColor(x),pc=x*50+'%';$('skLvlFill').style.width=pc;$('skLvlFill').style.background=col;
+  $('skLvlThumb').style.left=pc;$('skLvlThumb').style.background=col;const n=Math.round(x);
+  document.querySelectorAll('#skLvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===n);s.style.color=i===n?col:'';});}
+function skAnimTo(to){cancelAnimationFrame(skAnim);const from=skPos,t0=performance.now(),D=200+Math.abs(to-from)*120;
+  const f=t=>{const k=Math.min(1,(t-t0)/D);skPos=from+(to-from)*(1-Math.pow(1-k,3));skDraw();if(k<1)skAnim=requestAnimationFrame(f);};skAnim=requestAnimationFrame(f);}
+function skSet(i){SKC.level=LV[i];skSave();skAnimTo(i);}
+{const trk=$('skLvlTrk'),root=$('skLvl');const at=e=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-r.left)/r.width*2));};
+  root.addEventListener('pointerdown',e=>{if(e.target.dataset.v!=null)return;cancelAnimationFrame(skAnim);root.setPointerCapture(e.pointerId);root.classList.add('drag');skPos=at(e);skDraw();
+    const mv=ev=>{skPos=at(ev);skDraw();};const up=()=>{root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',up);root.classList.remove('drag');skSet(Math.round(skPos));};
+    root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);});
+  document.querySelectorAll('#skLvl .marks span').forEach(s=>s.addEventListener('click',()=>skSet(+s.dataset.v)));}
+skDraw();
+// Erweiterte Einstellungen
+function skDrawAdv(bump){const n=SKC.games;$('skGVal').textContent=n;$('skGSub').textContent=n===1?'Spiel':'Spiele';$('skGMinus').disabled=n<=1;$('skGPlus').disabled=n>=20;
+  if(bump){const b=$('skGVal');b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),120);}
+  $('skModeSeg').classList.toggle('r',SKC.mode==='tap');$('skModeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===SKC.mode));
+  $('skHelp').classList.toggle('on',!!SKC.help);$('skAug').classList.toggle('on',!!SKC.aug);}
+$('skGMinus').onclick=()=>{SKC.games=Math.max(1,SKC.games-1);skSave();skDrawAdv(true);};$('skGPlus').onclick=()=>{SKC.games=Math.min(20,SKC.games+1);skSave();skDrawAdv(true);};
+$('skModeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{SKC.mode=b.dataset.v;skSave();skDrawAdv();});
+$('skHelp').onclick=()=>{SKC.help=!SKC.help;skSave();skDrawAdv();};$('skAug').onclick=()=>{SKC.aug=!SKC.aug;skSave();skDrawAdv();};
+$('skAdvBtn').onclick=()=>{skDrawAdv();$('ovSkAdv').classList.add('on');};$('skAdvClose').onclick=()=>$('ovSkAdv').classList.remove('on');
+$('skRulesBtn').onclick=()=>{$('scrSkRules').classList.add('on');$('scrSkRules').scrollTop=0;};$('skRulesClose').onclick=()=>$('scrSkRules').classList.remove('on');
+function openSkMenu(){$('skResume').disabled=!skHasSave();showScr('scrSk');}
+$('tSk').onclick=openSkMenu;$('skHome').onclick=()=>showScr('scrHome');
+function skOpenGame(resume){skSave();const w=$('skWrap');w.innerHTML=`<iframe src="soldatenskat.html${resume?'?resume=1':''}" title="Soldatenskat"></iframe>`;w.classList.add('on');}
+$('skNew').onclick=()=>{try{localStorage.removeItem('sk_save');}catch(_){}skOpenGame(false);};
+$('skResume').onclick=()=>skOpenGame(true);
+window.addEventListener('message',e=>{if(e.data&&e.data.sk==='exit'){$('skWrap').classList.remove('on');$('skWrap').innerHTML='';openSkMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
 $('bLang').onclick=()=>toast('Weitere Sprachen kommen bald.');
