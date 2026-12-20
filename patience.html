@@ -71,7 +71,7 @@ body.dragmode .pile{touch-action:none}
 <script>
 const $=id=>document.getElementById(id);
 const SU=['♣','♠','♥','♦'],RK52=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
-let SET={n:52,m:'tap'};try{Object.assign(SET,JSON.parse(localStorage.getItem('pat_set')||'{}'));}catch(_){}
+let SET={n:32,m:'tap'};try{Object.assign(SET,JSON.parse(localStorage.getItem('pat_set')||'{}'));}catch(_){}SET.n=32;
 let ST={g:0,w:0};try{Object.assign(ST,JSON.parse(localStorage.getItem('pat_stats')||'{}'));}catch(_){}
 const saveSet=()=>{try{localStorage.setItem('pat_set',JSON.stringify(SET));localStorage.setItem('pat_stats',JSON.stringify(ST));}catch(_){}};
 let G=null,HIST=[],busy=false,over=false,lastWin=false;
