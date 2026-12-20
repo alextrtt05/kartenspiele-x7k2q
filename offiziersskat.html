@@ -233,7 +233,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const HUMAN=0,BOT=1;
 // Einstellungen kommen aus dem Offiziersskat-Menü der App
 let CFG={level:'mittel',games:5,mode:'drag',help:true,aug:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem('sk_set')||'{}'));}catch(_){}
-let S=null,LV=CFG.level,NG=CFG.games,gameNo=0,score=[0,0],firstDecl=0,waitHuman=null,busy=false;
+let S=null,LV=CFG.level,NG=+CFG.games||0,gameNo=0,score=[0,0],firstDecl=0,waitHuman=null,busy=false;
 // ---------- Darstellung ----------
 function cardEl(c,cls=''){const d=document.createElement('div');if(!c){d.className='card back '+cls;return d;}
   d.className='card '+(c.s>=2?'red ':'')+cls+(S&&S.t!=null&&isTr(c,S.t)?' tr':'');
@@ -246,7 +246,7 @@ function render(){
         if(TUT&&p===HUMAN&&waitHuman&&pl.up&&pl.up===tutWant)d.classList.add('tut-hi');
         if(p===HUMAN&&waitHuman&&pl.up&&CFG.help){const okc=TUT&&tutWant?pl.up===tutWant:L.includes(pl.up);d.classList.add(okc?'play':'dim');}}
       z.appendChild(d);}}
-  $('info').textContent=`Spiel ${gameNo}/${NG} · Du ${score[0]} : ${score[1]} Bot`;
+  $('info').textContent=`Spiel ${gameNo}${NG?'/'+NG:''} · Du ${score[0]} : ${score[1]} Bot`;
   const ts=S.t==null?'–':SU[S.t],red=S.t===2||S.t===3;
   $('trumpBadge').innerHTML=`Trumpf <span class="sym${red?' red':''}">${ts}</span>`;
   $('trumpMark').textContent=S.t==null?'':SU[S.t];$('trumpMark').className=red?'red':'';
@@ -393,7 +393,7 @@ function exitToMenu(){if(S&&!seriesOver&&!TUT)save(S.tricks>=16);
   if(window.parent!==window)window.parent.postMessage({sk:'exit'},'*');else location.reload();}
 let seriesOver=false;
 function endGame(){const w=winnerOf(S);score[w]++;render();setTimeout(renderStacks,60);$('coach').classList.remove('on');
-  if(TUT){seriesOver=true;}else if(gameNo>=NG){seriesOver=true;clearSave();}else save(true);const me=S.aug[0],bot=S.aug[1];
+  if(TUT){seriesOver=true;}else if(NG&&gameNo>=NG){seriesOver=true;clearSave();}else save(true);const me=S.aug[0],bot=S.aug[1];
   const declTxt=S.decl===HUMAN?'Du warst Ansager':'Der Bot war Ansager';
   $('endTitle').textContent=w===HUMAN?'Spiel gewonnen! 🎉':'Spiel verloren';
   let body=`<p>${declTxt} (Trumpf: ${tname(S.t)}).</p><table><tr><th></th><th>Augen</th><th>Punkte gesamt</th></tr><tr><td>Du</td><td>${me}</td><td>${score[0]}</td></tr><tr><td>Bot</td><td>${bot}</td><td>${score[1]}</td></tr></table>`;
@@ -402,10 +402,10 @@ function endGame(){const w=winnerOf(S);score[w]++;render();setTimeout(renderStac
   if(TUT){$('endTitle').textContent=(w===HUMAN?'Gewonnen! ':'')+'Tutorial geschafft 🎉';
     body=`<p>Du hast <b>${me}</b> Augen geholt, der Bot <b>${bot}</b>. Als Ansager brauchst du mindestens 61 – bei 60:60 gewinnt der Gegenspieler. In einer normalen Partie gibt jedes gewonnene Spiel 1 Punkt.</p>`;
     add('Neues Spiel',()=>{location.href='offiziersskat.html';},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
-  else if(gameNo<NG){add('Nächstes Spiel',()=>{$('ovEnd').classList.remove('on');runGame();},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+  else if(!NG||gameNo<NG){add('Nächstes Spiel',()=>{$('ovEnd').classList.remove('on');runGame();},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
   else{$('endTitle').textContent=score[0]>score[1]?'Du gewinnst die Partie! 🏆':score[0]<score[1]?'Der Bot gewinnt die Partie':'Unentschieden';
     add('Neue Partie',()=>{$('ovEnd').classList.remove('on');newSeries();},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
-  if(gameNo>=NG||TUT)body=podium(TUT?[S.aug[0]>=S.aug[1]?1:0,S.aug[1]>S.aug[0]?1:0]:score,TUT?'Augen':'Punkte')+body;
+  if((NG&&gameNo>=NG)||TUT)body=podium(TUT?[S.aug[0]>=S.aug[1]?1:0,S.aug[1]>S.aug[0]?1:0]:score,TUT?'Augen':'Punkte')+body;
   $('endBody').innerHTML=body;$('ovEnd').classList.add('on');}
 // Treppchen für 2 Spieler: Platz 1 in der Mitte, Platz 2 links; bei Gleichstand beide Platz 1
 function podium(sc,unit){const pts=TUT?S.aug:sc;const names=['Du','Bot'];const first=pts[0]>=pts[1]?0:1,second=1-first,tie=pts[0]===pts[1];
@@ -448,7 +448,7 @@ function newSeries(){clearSave();seriesOver=false;gameNo=0;score=[0,0];firstDecl
 // Start: ?resume=1 setzt das gespeicherte Spiel fort, sonst neue Partie
 (function boot(){if(TUT){CFG.help=true;S=newState(0);render();gameNo=0;NG=1;score=[0,0];runGame();return;}let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('sk_save')||'null');}catch(_){}}
   if(sv){S=sv.S;gameNo=sv.gameNo;NG=sv.NG;score=sv.score;firstDecl=sv.firstDecl;LV=sv.LV||LV;
-    if(sv.between){render();if(gameNo<NG)runGame();else newSeries();}else{render();playLoop();}}
+    if(sv.between){render();if(!NG||gameNo<NG)runGame();else newSeries();}else{render();playLoop();}}
   else{S=newState(0);render();newSeries();}})();
 window.addEventListener('pagehide',()=>{if(S&&!seriesOver&&!busy)save(S.tricks>=16);});
 </script></body></html>

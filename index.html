@@ -1341,11 +1341,11 @@ function skSet(i){SKC.level=LV[i];skSave();skAnimTo(i);}
   document.querySelectorAll('#skLvl .marks span').forEach(s=>s.addEventListener('click',()=>skSet(+s.dataset.v)));}
 skDraw();
 // Erweiterte Einstellungen
-function skDrawAdv(bump){const n=SKC.games;$('skGVal').textContent=n;$('skGSub').textContent=n===1?'Spiel':'Spiele';$('skGMinus').disabled=n<=1;$('skGPlus').disabled=n>=20;
+function skDrawAdv(bump){const n=SKC.games;$('skGVal').textContent=n?n:'∞';$('skGSub').textContent=n?(n===1?'Spiel':'Spiele'):'unendlich';$('skGMinus').disabled=n<=0;$('skGPlus').disabled=n>=20;
   if(bump){const b=$('skGVal');b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),120);}
   $('skModeSeg').classList.toggle('r',SKC.mode==='tap');$('skModeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===SKC.mode));
   $('skHelp').classList.toggle('on',!!SKC.help);$('skAug').classList.toggle('on',!!SKC.aug);}
-$('skGMinus').onclick=()=>{SKC.games=Math.max(1,SKC.games-1);skSave();skDrawAdv(true);};$('skGPlus').onclick=()=>{SKC.games=Math.min(20,SKC.games+1);skSave();skDrawAdv(true);};
+$('skGMinus').onclick=()=>{SKC.games=Math.max(0,SKC.games-1);skSave();skDrawAdv(true);};$('skGPlus').onclick=()=>{SKC.games=Math.min(20,SKC.games+1);skSave();skDrawAdv(true);};
 $('skModeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{SKC.mode=b.dataset.v;skSave();skDrawAdv();});
 $('skHelp').onclick=()=>{SKC.help=!SKC.help;skSave();skDrawAdv();};$('skAug').onclick=()=>{SKC.aug=!SKC.aug;skSave();skDrawAdv();};
 $('skAdvBtn').onclick=()=>{skDrawAdv();$('ovSkAdv').classList.add('on');};$('skAdvClose').onclick=()=>$('ovSkAdv').classList.remove('on');
