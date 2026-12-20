@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Soldatenskat</title>
+<title>Offiziersskat</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
@@ -117,16 +117,16 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
  <p style="font-size:13px;color:#9bb">Die 4 Buben sind immer Trumpf. Du spielst den ersten Stich aus und brauchst mindestens 61 Augen.</p></div></div>
 <div id="announce"><div class="box2"><div class="t">Der Bot wählt Trumpf:</div><div class="s" id="annSym"></div><div class="n" id="annName"></div></div></div>
 <div class="ov" id="ovEnd"><div class="box"><h2 id="endTitle"></h2><div id="endBody"></div><div class="btns" id="endBtns"></div></div></div>
-<div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Soldatenskat-Menü fortgesetzt werden.</p><div class="btns"><button class="ib" id="bRules2">Regeln</button><button class="ib" id="bQuit">Zum Soldatenskat-Menü</button><button class="ib" id="bClose">Weiterspielen</button></div></div></div>
-<div class="ov" id="ovRules"><div class="box rules"><h2>Soldatenskat – Regeln</h2>
+<div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Offiziersskat-Menü fortgesetzt werden.</p><div class="btns"><button class="ib" id="bRules2">Regeln</button><button class="ib" id="bQuit">Zum Offiziersskat-Menü</button><button class="ib" id="bClose">Weiterspielen</button></div></div></div>
+<div class="ov" id="ovRules"><div class="box rules"><h2>Offiziersskat – Regeln</h2>
  <h3>Karten</h3><ul><li>32 Karten, 2 Spieler. Jeder hat 8 Stapel: unten 1 verdeckte, oben 1 offene Karte.</li><li>Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0. Zusammen 120.</li></ul>
  <h3>Trumpf</h3><ul><li>Nach den ersten 4 Stapeln wählt der Ansager die Trumpffarbe (♣, ♠, ♥ oder ♦).</li><li>Die 4 Buben sind immer die höchsten Trümpfe (♣ > ♠ > ♥ > ♦), danach die Trumpffarbe: A, 10, K, D, 9, 8, 7.</li><li>Der Ansager wechselt jedes Spiel.</li></ul>
  <h3>Spielen</h3><ul><li>Der Ansager spielt den ersten Stich aus. Gespielt wird nur mit offenen Karten.</li><li>Die ausgespielte Farbe muss bedient werden (Buben zählen zum Trumpf). Wer nicht bedienen kann, darf stechen oder abwerfen.</li><li>Höchster Trumpf gewinnt, sonst die höchste Karte der ausgespielten Farbe. Der Gewinner bekommt die Augen und spielt als Nächster aus.</li><li>Nach jedem Stich wird die verdeckte Karte unter einer gespielten Karte aufgedeckt.</li></ul>
- <h3>Bedienung</h3><ul><li>Karte gedrückt halten und auf die Ablagefläche in der Mitte ziehen (gestrichelter Rahmen). Alternativ in den Einstellungen „Antippen“ wählen: Dann reicht ein Tipp auf die Karte.</li><li>Die Hilfe (gelbe Markierung spielbarer Karten) lässt sich in den Einstellungen im Soldatenskat-Menü ausschalten.</li></ul>
+ <h3>Bedienung</h3><ul><li>Karte gedrückt halten und auf die Ablagefläche in der Mitte ziehen (gestrichelter Rahmen). Alternativ in den Einstellungen „Antippen“ wählen: Dann reicht ein Tipp auf die Karte.</li><li>Die Hilfe (gelbe Markierung spielbarer Karten) lässt sich in den Einstellungen im Offiziersskat-Menü ausschalten.</li></ul>
  <h3>Gewinnen</h3><ul><li>Der Ansager braucht mindestens 61 Augen. Bei 60:60 gewinnt der Gegenspieler.</li><li>Jedes gewonnene Spiel gibt 1 Punkt.</li><li>Deine gewonnenen Stiche liegen rechts (rote Rückseite), die des Bots links (blau).</li></ul>
  <div class="btns"><button class="ib" id="bRulesClose">Schließen</button></div></div></div>
 <script>
-// ===== Soldatenskat (Offiziersskat) – Spiel-Logik und Bots =====
+// ===== Offiziersskat (Offiziersskat) – Spiel-Logik und Bots =====
 const SU=['♣','♠','♥','♦'],RK=['7','8','9','10','B','D','K','A'];
 const AUG=[0,0,0,10,2,3,4,11];          // Augen je Rang-Index
 const ORD=[0,1,2,5,-1,3,4,6];            // Reihenfolge ohne Buben: 7<8<9<D<K<10<A
@@ -231,7 +231,7 @@ if(typeof module!=='undefined')module.exports={SU,RK,AUG,isTr,esuit,beats,power,
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const HUMAN=0,BOT=1;
-// Einstellungen kommen aus dem Soldatenskat-Menü der App
+// Einstellungen kommen aus dem Offiziersskat-Menü der App
 let CFG={level:'mittel',games:5,mode:'drag',help:true,aug:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem('sk_set')||'{}'));}catch(_){}
 let S=null,LV=CFG.level,NG=CFG.games,gameNo=0,score=[0,0],firstDecl=0,waitHuman=null,busy=false;
 // ---------- Darstellung ----------
@@ -370,7 +370,7 @@ const TUT_AFTER=[
  'Das ♦A des Bots war höher (11 Augen für ihn). Er spielt jetzt aus.',
  'Richtig bedient und gewonnen: ♣D + ♣K = 7 Augen.'];
 const TUT_TXT={
- start:'<b>Soldatenskat</b> spielt man zu zweit. Jeder bekommt 8 Stapel: unten eine <b>verdeckte</b>, oben eine <b>offene</b> Karte. Zuerst werden 4 Stapel ausgeteilt …',
+ start:'<b>Offiziersskat</b> spielt man zu zweit. Jeder bekommt 8 Stapel: unten eine <b>verdeckte</b>, oben eine <b>offene</b> Karte. Zuerst werden 4 Stapel ausgeteilt …',
  trump:'Du bist <b>Ansager</b>: Du wählst jetzt den Trumpf – nach deinen ersten 4 offenen Karten. Du hast ♥A, ♥10, ♥K und den ♣B (Buben sind immer Trumpf). Wähle gleich <b>♥</b>.',
  augen:'Jetzt liegen alle Karten. <b>Augen:</b> Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0 – zusammen 120. Als Ansager brauchst du <b>mindestens 61</b>.',
  free:'Das waren die Grundlagen! Den Rest spielst du <b>allein</b>. Gelb markiert sind die Karten, die du spielen darfst. Hol dir die 61 Augen!'};
@@ -401,10 +401,10 @@ function endGame(){const w=winnerOf(S);score[w]++;render();setTimeout(renderStac
   const b=$('endBtns');b.innerHTML='';const add=(t,f,main)=>{const x=document.createElement('button');x.className='ib'+(main?' big main':'');x.textContent=t;x.onclick=f;b.appendChild(x);};
   if(TUT){$('endTitle').textContent=(w===HUMAN?'Gewonnen! ':'')+'Tutorial geschafft 🎉';
     body=`<p>Du hast <b>${me}</b> Augen geholt, der Bot <b>${bot}</b>. Als Ansager brauchst du mindestens 61 – bei 60:60 gewinnt der Gegenspieler. In einer normalen Partie gibt jedes gewonnene Spiel 1 Punkt.</p>`;
-    add('Neues Spiel',()=>{location.href='soldatenskat.html';},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
-  else if(gameNo<NG){add('Nächstes Spiel',()=>{$('ovEnd').classList.remove('on');runGame();},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+    add('Neues Spiel',()=>{location.href='offiziersskat.html';},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+  else if(gameNo<NG){add('Nächstes Spiel',()=>{$('ovEnd').classList.remove('on');runGame();},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
   else{$('endTitle').textContent=score[0]>score[1]?'Du gewinnst die Partie! 🏆':score[0]<score[1]?'Der Bot gewinnt die Partie':'Unentschieden';
-    add('Neue Partie',()=>{$('ovEnd').classList.remove('on');newSeries();},true);add('Zum Soldatenskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
+    add('Neue Partie',()=>{$('ovEnd').classList.remove('on');newSeries();},true);add('Zum Offiziersskat-Menü',()=>{$('ovEnd').classList.remove('on');exitToMenu();});}
   if(gameNo>=NG||TUT)body=podium(TUT?[S.aug[0]>=S.aug[1]?1:0,S.aug[1]>S.aug[0]?1:0]:score,TUT?'Augen':'Punkte')+body;
   $('endBody').innerHTML=body;$('ovEnd').classList.add('on');}
 // Treppchen für 2 Spieler: Platz 1 in der Mitte, Platz 2 links; bei Gleichstand beide Platz 1

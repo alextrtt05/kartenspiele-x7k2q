@@ -194,7 +194,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 </style></head><body>
 <div class="scr on" id="scrHome"><div class="hdr homehdr"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
- <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Soldatenskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
+ <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
 <div class="scr" id="scrRomme"><div class="hdr"><button class="ib" id="bHome">‹</button><h1>Rommé</h1><button class="ib qbtn" id="bRules" aria-label="Regeln">?</button></div>
@@ -223,7 +223,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 </div>
 <div id="coach"><div id="coachTxt"></div><div class="cbtns"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 <div id="ghost"></div><div id="toast"></div>
-<div class="scr" id="scrSk"><div class="hdr"><button class="ib" id="skHome">‹</button><h1>Soldatenskat</h1><button class="ib qbtn" id="skRulesBtn" aria-label="Regeln">?</button></div>
+<div class="scr" id="scrSk"><div class="hdr"><button class="ib" id="skHome">‹</button><h1>Offiziersskat</h1><button class="ib qbtn" id="skRulesBtn" aria-label="Regeln">?</button></div>
  <div class="panel">
   <div style="font-size:15px;margin-top:6px">Schwierigkeitsgrad</div>
   <div class="lvl" id="skLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="skLvlTrk"><div class="bar"></div><div class="fill" id="skLvlFill"></div>
@@ -239,7 +239,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 <h3>Karten</h3><ul><li>32 Karten, 2 Spieler. Jeder hat 8 Stapel: unten 1 verdeckte, oben 1 offene Karte.</li><li>Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0. Zusammen 120.</li></ul>
  <h3>Trumpf</h3><ul><li>Nach den ersten 4 Stapeln wählt der Ansager die Trumpffarbe (♣, ♠, ♥ oder ♦).</li><li>Die 4 Buben sind immer die höchsten Trümpfe (♣ > ♠ > ♥ > ♦), danach die Trumpffarbe: A, 10, K, D, 9, 8, 7.</li><li>Der Ansager wechselt jedes Spiel.</li></ul>
  <h3>Spielen</h3><ul><li>Der Ansager spielt den ersten Stich aus. Gespielt wird nur mit offenen Karten.</li><li>Die ausgespielte Farbe muss bedient werden (Buben zählen zum Trumpf). Wer nicht bedienen kann, darf stechen oder abwerfen.</li><li>Höchster Trumpf gewinnt, sonst die höchste Karte der ausgespielten Farbe. Der Gewinner bekommt die Augen und spielt als Nächster aus.</li><li>Nach jedem Stich wird die verdeckte Karte unter einer gespielten Karte aufgedeckt.</li></ul>
- <h3>Bedienung</h3><ul><li>Karte gedrückt halten und auf die Ablagefläche in der Mitte ziehen (gestrichelter Rahmen). Alternativ in den Einstellungen „Antippen“ wählen: Dann reicht ein Tipp auf die Karte.</li><li>Die Hilfe (gelbe Markierung spielbarer Karten) lässt sich in den Einstellungen im Soldatenskat-Menü ausschalten.</li></ul>
+ <h3>Bedienung</h3><ul><li>Karte gedrückt halten und auf die Ablagefläche in der Mitte ziehen (gestrichelter Rahmen). Alternativ in den Einstellungen „Antippen“ wählen: Dann reicht ein Tipp auf die Karte.</li><li>Die Hilfe (gelbe Markierung spielbarer Karten) lässt sich in den Einstellungen im Offiziersskat-Menü ausschalten.</li></ul>
  <h3>Gewinnen</h3><ul><li>Der Ansager braucht mindestens 61 Augen. Bei 60:60 gewinnt der Gegenspieler.</li><li>Jedes gewonnene Spiel gibt 1 Punkt.</li><li>Deine gewonnenen Stiche liegen rechts (rote Rückseite), die des Bots links (blau).</li></ul>
  </div></div>
 <div class="ov" id="ovSkAdv"><div class="box"><h2>Erweiterte Einstellungen</h2>
@@ -1321,7 +1321,7 @@ function showScr(id){for(const s of ['scrHome','scrRomme','scrSk'])$(s).classLis
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
-// ================= Soldatenskat: Menü (Hub) und Spiel im eigenen Rahmen =================
+// ================= Offiziersskat: Menü (Hub) und Spiel im eigenen Rahmen =================
 const SKD={level:'mittel',games:5,mode:'drag',help:true,aug:true};
 let SKC=Object.assign({},SKD);try{Object.assign(SKC,JSON.parse(localStorage.getItem('sk_set')||'{}'));}catch(_){}
 const skSave=()=>{try{localStorage.setItem('sk_set',JSON.stringify(SKC));}catch(_){}};
@@ -1352,10 +1352,10 @@ $('skAdvBtn').onclick=()=>{skDrawAdv();$('ovSkAdv').classList.add('on');};$('skA
 $('skRulesBtn').onclick=()=>{$('scrSkRules').classList.add('on');$('scrSkRules').scrollTop=0;};$('skRulesClose').onclick=()=>$('scrSkRules').classList.remove('on');
 function openSkMenu(){$('skResume').disabled=!skHasSave();showScr('scrSk');}
 $('tSk').onclick=openSkMenu;$('skHome').onclick=()=>showScr('scrHome');
-function skOpenGame(resume){skSave();const w=$('skWrap');w.innerHTML=`<iframe src="soldatenskat.html${resume?'?resume=1':''}" title="Soldatenskat"></iframe>`;w.classList.add('on');}
+function skOpenGame(resume){skSave();const w=$('skWrap');w.innerHTML=`<iframe src="offiziersskat.html${resume?'?resume=1':''}" title="Offiziersskat"></iframe>`;w.classList.add('on');}
 $('skNew').onclick=()=>{try{localStorage.removeItem('sk_save');}catch(_){}skOpenGame(false);};
 $('skResume').onclick=()=>skOpenGame(true);
-$('skTut').onclick=()=>{skSave();const w=$('skWrap');w.innerHTML='<iframe src="soldatenskat.html?tutorial=1" title="Soldatenskat Tutorial"></iframe>';w.classList.add('on');};
+$('skTut').onclick=()=>{skSave();const w=$('skWrap');w.innerHTML='<iframe src="offiziersskat.html?tutorial=1" title="Offiziersskat Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.sk==='exit'){$('skWrap').classList.remove('on');$('skWrap').innerHTML='';openSkMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
