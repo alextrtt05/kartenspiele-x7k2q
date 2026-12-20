@@ -39,13 +39,15 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .x,#discPile.drop .fc,#discPile.drop .empty{box-shadow:0 0 0 3px #4fc3f7}
 #statusBox{flex:1;font-size:13px;font-weight:bold;color:#ffd54a;line-height:1.25}
 #ticker{font-size:11px;color:#bcd;font-weight:normal;margin-top:3px;min-height:14px}
-#field{flex:1;min-height:80px;background:transparent;border-radius:8px;padding:5px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;overflow-y:auto}
+#field{flex:1;min-height:80px;background:transparent;border-radius:8px;padding:4px;overflow:hidden}
+#fieldIn{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px}
 #field.drop{outline:3px dashed #4fc3f7}
-.meld{display:inline-flex;flex-direction:column;background:#0003;border-radius:5px;padding:2px 3px}
+.meld{display:inline-flex;flex-direction:column;background:#0003;border-radius:5px;padding:2px}
 .meld.drop{outline:3px solid #4fc3f7}
 .meld .o{font-size:9px;color:#9bb;margin-bottom:1px}
 .meld .cs{display:flex}
-.meld .cs .fc+.fc{margin-left:-36px}
+.meld .cs .fc+.fc{margin-left:-38px}
+.meld .fc .ci{left:1px}.meld .fc .ci b{letter-spacing:-2.5px}
 .meld.closed .cs .fc+.fc{margin-left:-50px}
 .fc{position:relative;width:56px;height:80px;border:1px solid #999;border-radius:6px;background:#fff;color:#111;flex-shrink:0;box-shadow:-2px 0 3px #0004}
 .fc.red{color:#c62828}.fc.jk{color:#6a1b9a;background:#f6eefa}
@@ -64,7 +66,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .card .as{font-size:7px;display:block;color:#6a1b9a}
 .jcard{flex-direction:column;line-height:1}
 /* Aktionen */
-#acts{display:flex;gap:6px;align-items:center;padding:6px 0 4px}
+#acts{display:flex;gap:6px;align-items:center;padding:6px 0 4px;position:relative;z-index:3}
 #acts .sp{flex:1}
 #klopfBtn{background:#c62828;border-color:#ff8a80;font-size:17px;font-weight:bold;padding:9px 18px;display:none}
 #klopfBtn.on{display:inline-block;animation:pulse .6s infinite alternate}
@@ -73,9 +75,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
 .ib:disabled{opacity:.35}
 /* Hand */
-#handWrap{background:transparent;border-radius:10px 10px 0 0;padding:0 4px;border:2px solid transparent;touch-action:none;overflow:hidden}
+#handWrap{background:transparent;border-radius:10px 10px 0 0;padding:0 4px;border:2px solid transparent;touch-action:none;overflow:visible;clip-path:inset(-80px 0 0 0)}
 #handWrap.turn{border-color:#ffd54a}
-#myhand{position:relative;height:186px;touch-action:none}
+#myhand{position:relative;height:162px;touch-action:none}
 .hc{position:absolute;bottom:12px;width:96px;height:141px;border:1px solid #999;border-radius:10px;background:#fff;color:#111;transform-origin:50% 100%;box-shadow:-2px 0 4px #0003;transition:left .16s ease,transform .16s ease}
 .hc.red{color:#c62828}.hc.jk{color:#6a1b9a;background:#f6eefa}
 .hc .ci{position:absolute;left:2px;top:4px;display:flex;flex-direction:column;align-items:center;line-height:1;width:18px}
@@ -902,10 +904,11 @@ function render(){if(!G)return;const H=humanP();
   mk('discPile','Ablage',tc,canDraw&&top?async()=>{let e=null;await runAnimated(()=>{e=humanDraw(true);});if(e)toast(e);render();}:null);
   $('status').textContent=statusText(H);
   // Feld
-  const f=$('field');f.innerHTML='';
+  const fld=$('field');fld.innerHTML='<div id="fieldIn"></div>';const f=$('fieldIn');
   G.field.forEach((m,mi)=>{const d=document.createElement('div');d.className='meld'+(m.closed?' closed':'');d.dataset.mid=mi;
-    d.innerHTML=`<div class="o">${SHORT[m.owner]}</div>`;const cs=document.createElement('div');cs.className='cs';
+    const cs=document.createElement('div');cs.className='cs';
     m.slots.forEach((sl,si)=>cs.appendChild(slotEl(sl,si)));d.appendChild(cs);f.appendChild(d);});
+  fitField();
   // Aktionen
   $('bUndo').disabled=!(G.phase==='play'&&G.undo&&G.undo.length&&G.players[G.turn]===H);
   const dbl=$('kmode').value==='dbl';
@@ -999,6 +1002,11 @@ function seatRect(i){if(i===0)return $('handWrap').getBoundingClientRect();const
   if(i===2)return{left:B.left+B.width/2-30,top:B.top,width:60,height:30};
   if(i===1)return{left:B.left,top:B.top+B.height*0.5-30,width:30,height:60};
   return{left:B.right-30,top:B.top+B.height*0.5-30,width:30,height:60};}
+// Feld zoomt automatisch kleiner (bis 60 %), damit alle Haufen ohne Scrollen hineinpassen
+function fitField(){const fld=$('field'),f=$('fieldIn');if(!f)return;const avail=fld.clientHeight-8;let z=1;f.style.zoom=1;
+  while(z>0.6&&f.getBoundingClientRect().height>avail){z=Math.max(0.6,z-0.05);f.style.zoom=z;}
+  if(f.getBoundingClientRect().height>avail)fld.style.overflowY='auto';else fld.style.overflowY='hidden';}
+window.addEventListener('resize',()=>{if(G)fitField();});
 function ctr(r){return{x:r.left+r.width/2,y:r.top+r.height/2};}
 function meldTarget(mid){const e=document.querySelector(`.meld[data-mid="${mid}"]`);if(e)return e.getBoundingClientRect();
   const ms=document.querySelectorAll('.meld[data-mid]');const f=$('field').getBoundingClientRect();
