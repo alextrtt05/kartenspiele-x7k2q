@@ -1,6 +1,6 @@
-// Kartenspiele – Service Worker (Version af5d6a48dc)
+// Kartenspiele – Service Worker (Version c644450099)
 // Online: immer die neueste Version laden; offline: gespeicherte Version nutzen
-const CACHE='kartenspiele-af5d6a48dc';
+const CACHE='kartenspiele-c644450099';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

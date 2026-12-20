@@ -75,12 +75,12 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 /* Hand */
 #handWrap{background:transparent;border-radius:10px 10px 0 0;padding:0 4px;border:2px solid transparent;touch-action:none;overflow:hidden}
 #handWrap.turn{border-color:#ffd54a}
-#myhand{position:relative;height:132px;touch-action:none}
-.hc{position:absolute;bottom:6px;width:64px;height:94px;border:1px solid #999;border-radius:7px;background:#fff;color:#111;transform-origin:50% 100%;box-shadow:-2px 0 4px #0003;transition:left .16s ease,transform .16s ease}
+#myhand{position:relative;height:186px;touch-action:none}
+.hc{position:absolute;bottom:12px;width:96px;height:141px;border:1px solid #999;border-radius:10px;background:#fff;color:#111;transform-origin:50% 100%;box-shadow:-2px 0 4px #0003;transition:left .16s ease,transform .16s ease}
 .hc.red{color:#c62828}.hc.jk{color:#6a1b9a;background:#f6eefa}
-.hc .ci{position:absolute;left:4px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:1;width:16px}
-.hc .ci b{font-size:16px;letter-spacing:-1.5px}.hc .ci span{font-size:15px}
-.hc .cc{position:absolute;right:6px;bottom:6px;font-size:30px;line-height:1}
+.hc .ci{position:absolute;left:2px;top:4px;display:flex;flex-direction:column;align-items:center;line-height:1;width:18px}
+.hc .ci b{font-size:20px;letter-spacing:-2.5px}.hc .ci span{font-size:20px}
+.hc .cc{position:absolute;right:8px;bottom:8px;font-size:46px;line-height:1}
 .hc.sel{box-shadow:0 0 0 3px #ffd54a,-2px 0 4px #0003}
 .hc.gone{opacity:.25}
 .hc.new{box-shadow:0 0 0 3px #4fc3f7,-2px 0 4px #0003}
@@ -917,9 +917,13 @@ function render(){if(!G)return;const H=humanP();
 function handCard(c){const d=document.createElement('div');d.className='hc';
   if(c.j){d.classList.add('jk');d.innerHTML='<div class="ci"><b>J</b><span>★</span></div><div class="cc">★</div>';}
   else{if(c.s>=2)d.classList.add('red');d.innerHTML=`<div class="ci"><b>${RL[c.r]}</b><span>${SUITS[c.s]}</span></div><div class="cc">${SUITS[c.s]}</div>`;}return d;}
-function handGeom(n){const W=$('myhand').clientWidth||360,cw=64;const step=n>1?Math.min(cw*0.6,(W-cw-34)/(n-1)):0;
-  const total=step*Math.max(0,n-1)+cw;return{cw,step,left0:(W-total)/2,maxA:Math.min(24,n*2),n};}
-function cardPos(g,i){const t=g.n>1?i/(g.n-1)*2-1:0;return{x:g.left0+i*g.step,a:t*g.maxA/2,y:t*t*14};}
+// Handkarten 50 % größer als Tischkarten (96×141)
+const HCW=96,HCH=141;
+// Bei sehr vielen Karten werden sie etwas schmaler, damit die Ecken lesbar bleiben
+function handGeom(n){const W=$('myhand').clientWidth||360,M=56;const cw=Math.round(Math.max(72,Math.min(HCW,W-M-19*(n-1))));const ch=Math.round(cw*HCH/HCW);
+  const step=n>1?Math.min(cw*0.5,(W-cw-M)/(n-1)):0;
+  const total=step*Math.max(0,n-1)+cw;return{cw,ch,step,left0:(W-total)/2,maxA:Math.min(24,n*2),n};}
+function cardPos(g,i){const t=g.n>1?i/(g.n-1)*2-1:0;return{x:g.left0+i*g.step,a:t*g.maxA/2,y:t*t*18};}
 const handEls=new Map();
 function blockSlot(x,k){const p=humanP(),g=handGeom(p.hand.length);const r=$('myhand').getBoundingClientRect();
   const lx=x-r.left-g.left0-(k-1)*g.step/2-g.cw/2+g.step/2;
@@ -935,7 +939,7 @@ function renderHand(){const p=humanP(),hand=$('myhand');const n=p.hand.length,g=
     d.classList.toggle('sel',!!isSel);d.classList.toggle('gone',!!(isSel&&drag.level===3));
     d.classList.toggle('new',G.drawnCard===c&&G.phase==='play');
     if(isSel)lift=drag.level===2?26:12;
-    d.style.left=ps.x+'px';d.style.zIndex=isSel&&drag.level===2?100+i:i+1;d.style.transform=`translateY(${ps.y-lift}px) rotate(${ps.a}deg)`;});
+    d.style.left=ps.x+'px';d.style.width=g.cw+'px';d.style.height=g.ch+'px';d.style.zIndex=isSel&&drag.level===2?100+i:i+1;d.style.transform=`translateY(${ps.y-lift}px) rotate(${ps.a}deg)`;});
   for(const [id,d] of handEls)if(!keep.has(id)){d.remove();handEls.delete(id);}}
 function idxAtX(x){const p=humanP(),g=handGeom(p.hand.length);const r=$('myhand').getBoundingClientRect();const lx=x-r.left-g.left0;
   if(g.step===0)return 0;return Math.max(0,Math.min(g.n-1,Math.floor(lx/g.step)));}
@@ -990,7 +994,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function animMs(){return 250+BOT_MS*0.3;}
 function rectOf(sel){const e=document.querySelector(sel);return e?e.getBoundingClientRect():null;}
 function handSlotRect(card){const p=humanP(),i=p.hand.indexOf(card);if(i<0)return $('handWrap').getBoundingClientRect();
-  const g=handGeom(p.hand.length),ps=cardPos(g,i),r=$('myhand').getBoundingClientRect();return{left:r.left+ps.x,top:r.bottom-100+ps.y,width:64,height:94};}
+  const g=handGeom(p.hand.length),ps=cardPos(g,i),r=$('myhand').getBoundingClientRect();return{left:r.left+ps.x,top:r.bottom-12-g.ch+ps.y,width:g.cw,height:g.ch};}
 function seatRect(i){if(i===0)return $('handWrap').getBoundingClientRect();const B=$('board').getBoundingClientRect();
   if(i===2)return{left:B.left+B.width/2-30,top:B.top,width:60,height:30};
   if(i===1)return{left:B.left,top:B.top+B.height*0.5-30,width:30,height:60};
