@@ -31,6 +31,11 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 .card .ci span{font-size:calc(var(--cw)*.27)}
 .card .cc{position:absolute;right:4px;bottom:3px;font-size:calc(var(--cw)*.5);line-height:1}
 .card.back{background:repeating-linear-gradient(45deg,#2c4f86,#2c4f86 5px,#3a62a3 5px,#3a62a3 10px);border-color:#cfd6e6}
+#coach{position:fixed;left:12px;right:12px;bottom:178px;z-index:40;background:#fffbe8;color:#1e3d2a;border:2px solid #ffd54a;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px #000a;display:none;max-width:500px;margin:0 auto}
+#coach.on{display:block}
+#coach .cb{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+#coach .cb .ib{font-size:14px;padding:7px 12px}
+#coach .cnext{background:#ffd54a;color:#1e3d2a;border-color:#c9a52c;font-weight:bold;box-shadow:0 3px 0 #9c7f1c}
 .fly{position:fixed;z-index:50;pointer-events:none;margin:0}
 #bottom{position:relative;display:flex;justify-content:center;padding:10px 14px 26px;--cw:72px;--ch:104px}
 #deck{position:relative;width:var(--cw);height:var(--ch);cursor:pointer}
@@ -59,6 +64,7 @@ body.dragmode .pile{touch-action:none}
  <div id="bottom"><div id="deck"><div class="card back"></div><div class="lbl" id="deckLbl"></div></div><div id="msg"></div></div>
 </div>
 
+<div id="coach"><div id="coachTxt"></div><div class="cb"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 <div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p>Das Spiel wird gespeichert und kann im Patience-Menü fortgesetzt werden.</p>
  <button class="ib big main" id="bClose">Weiterspielen</button><button class="ib big" id="bQuit">Zum Patience-Menü</button></div></div>
 
@@ -84,7 +90,7 @@ const match=(a,b)=>a.s===b.s||a.r===b.r;
 // Index der mittleren Haufen, die gerade passen
 function moves(){const P=G.piles,m=[];for(let i=1;i<P.length-1;i++)if(match(tp(P[i-1]),tp(P[i+1])))m.push(i);return m;}
 const snap=()=>JSON.stringify(G);
-function save(){try{if(G&&!over)localStorage.setItem('pat_save',JSON.stringify({G,HIST:HIST.slice(-60)}));}catch(_){}}
+function save(){if(TUT)return;try{if(G&&!over)localStorage.setItem('pat_save',JSON.stringify({G,HIST:HIST.slice(-60)}));}catch(_){}}
 function clearSave(){try{localStorage.removeItem('pat_save');}catch(_){}}
 function exitToMenu(){save();if(window.parent!==window)window.parent.postMessage({pat:'exit'},'*');else location.reload();}
 
@@ -94,21 +100,22 @@ function render(hideLast){const row=$('row');row.innerHTML='';
   G.piles.forEach((p,i)=>{const d=document.createElement('div');d.className='pile'+(p.length>1?' deep':'');d.dataset.i=i;d.dataset.k=p[0].id;
     d.appendChild(cardEl(tp(p)));    if(hideLast&&i===G.piles.length-1)d.style.visibility='hidden';d.onclick=()=>{if(SET.m==='tap')tapPile(i,d);};d.onpointerdown=e=>{if(SET.m==='drag')dragStart(e,i,d);};row.appendChild(d);});
   $('deck').classList.toggle('empty',!G.deck.length);$('deckLbl').textContent=G.deck.length?G.deck.length+' Karten':'leer';
-  $('info').textContent=`Haufen: ${G.piles.length}`;$('bUndo').disabled=!HIST.length||busy;}
+  $('info').textContent=`Haufen: ${G.piles.length}`;$('bUndo').disabled=!HIST.length||busy||TUT;}
 let msgT=0;const msg=t=>{$('msg').textContent=t;$('msg').classList.toggle('on',!!t);clearTimeout(msgT);if(t)msgT=setTimeout(()=>$('msg').classList.remove('on'),2600);};
 
 function start(){G={piles:[],deck:newDeck(SET.n)};HIST=[];over=false;busy=false;$('ovEnd').classList.remove('show');save();
   render();msg('');}
 
-async function draw(){if(busy||over||!G.deck.length)return;busy=true;HIST.push(snap());clearHint();
+async function draw(){if(busy||over||!G.deck.length)return;if(TUT&&TS().need!=='draw'){msg('Folge erst dem Hinweis im Kasten.');return;}busy=true;HIST.push(snap());clearHint();
   const c=G.deck.pop();G.piles.push([c]);render(true);
   const el=$('row').lastChild;el.scrollIntoView({block:'nearest'});const to=el.getBoundingClientRect(),fr=$('deck').getBoundingClientRect();
   const f=cardEl(c);f.classList.add('fly');Object.assign(f.style,{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px','--cw':fr.width+'px'});document.body.appendChild(f);
   try{await f.animate([{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px'},{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'}],{duration:220,easing:'ease-out',fill:'forwards'}).finished;}catch(_){}
-  el.style.visibility='';f.remove();busy=false;render();check();}
+  el.style.visibility='';f.remove();busy=false;render();check();tutDid('draw');}
 
-const legalMid=i=>{const P=G.piles;return i>0&&i<P.length-1&&match(tp(P[i-1]),tp(P[i+1]));};
+const legalMid=i=>{const P=G.piles;if(TUT&&!(TS().need==='merge'&&TS().i===i))return false;return i>0&&i<P.length-1&&match(tp(P[i-1]),tp(P[i+1]));};
 function nope(i,el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+  if(TUT){msg(TS().need==='merge'?'Nicht diese Karte. Lies den Hinweis im Kasten.':'Folge erst dem Hinweis im Kasten.');return;}
   const P=G.piles;msg(i===0||i===P.length-1?'Nur die mittlere von drei Karten darf gelegt werden.':'Die beiden äußeren Karten passen nicht zusammen.');}
 async function tapPile(i,el){if(busy||over)return;if(!legalMid(i))return nope(i,el);await merge(i,el,null);}
 // Ziehen: mittlere Karte auf die linke ziehen
@@ -133,7 +140,7 @@ async function merge(i,el,g){const P=G.piles;
   // restliche Haufen rutschen nach
   const anims=[];for(const p of $('row').children){const o=old.get(p.dataset.k);if(!o)continue;const n=p.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;
     if(dx||dy)anims.push(p.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:220,easing:'ease-out'}).finished.catch(()=>{}));}
-  await Promise.all(anims);busy=false;render();check();}
+  await Promise.all(anims);busy=false;render();check();tutDid('merge');}
 
 function check(){const m=moves();save();
   if(G.deck.length)return;
@@ -155,7 +162,29 @@ $('bMenu').onclick=()=>$('ovMenu').classList.add('show');$('bClose').onclick=()=
 $('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};$('bEndMenu').onclick=()=>{$('ovEnd').classList.remove('show');exitToMenu();};
 document.body.classList.toggle('dragmode',SET.m==='drag');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});window.addEventListener('pagehide',save);
+// ---------- Tutorial ----------
+const TAP=()=>SET.m!=='drag';
+const TSTEPS=[
+ {need:'next',t:'Willkommen bei Patience! Ziel: Am Ende sollen alle 32 Karten auf nur <b>zwei Haufen</b> liegen.'},
+ {need:'draw',n:3,t:'Tippe unten auf den Stapel und zieh <b>3 Karten</b>. Sie kommen nacheinander in die Reihe.'},
+ {need:'merge',i:1,t:()=>`Schau dir die drei Karten an: <b>♥7</b> und <b>♥9</b> haben dieselbe Farbe. Deshalb darf die Karte dazwischen (<b>♣K</b>) auf die linke. ${TAP()?'Tippe den ♣K an.':'Zieh den ♣K auf die ♥7.'}`},
+ {need:'next',t:'Gut! Jetzt liegt ein Haufen da. Es zählt immer nur seine <b>oberste Karte</b>, hier der ♣K.'},
+ {need:'draw',n:2,t:'Zieh <b>2 weitere Karten</b>.'},
+ {need:'merge',i:2,t:()=>`<b>♥9</b> und <b>♣9</b> haben denselben <b>Wert</b>. Das zählt auch! ${TAP()?'Tippe die ♠8 in der Mitte an.':'Zieh die ♠8 auf die ♥9.'}`},
+ {need:'merge',i:1,t:()=>`Durch den Zug passt jetzt etwas Neues: <b>♣K</b> und <b>♣9</b> haben dieselbe Farbe. ${TAP()?'Tippe die ♠8 an.':'Zieh die ♠8 auf den ♣K.'}`},
+ {need:'next',t:'Stark! Ein Zug kann neue Treffer möglich machen. Schau deshalb nach jedem Zug genau hin. Du darfst aber auch weiterziehen, wenn noch ein Treffer liegt.'},
+ {need:'end',t:'„Tipp“ zeigt dir einen möglichen Zug, „Zurück“ nimmt Züge zurück. Ist der Stapel leer und kein Zug mehr möglich, ist das Spiel vorbei. Viel Spaß!'}];
+const TUT=/tutorial=1/.test(location.search);let tStep=0,tCnt=0;const TS=()=>TSTEPS[tStep];
+function tutShow(){const st=TS();$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
+  $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
+  $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');}
+function tutDid(kind){if(!TUT)return;const st=TS();if(st.need!==kind)return;if(kind==='draw'&&++tCnt<st.n)return;tCnt=0;tStep++;tutShow();}
+$('coachNext').onclick=()=>{if(TS().need==='end')return exitToMenu();tStep++;tutShow();};
+$('coachX').onclick=()=>exitToMenu();
+function tutStart(){const c=(s,r)=>({s,r}),fix=[c(2,'7'),c(0,'K'),c(2,'9'),c(1,'8'),c(0,'9')];
+  let rest=newDeck(32).filter(x=>!fix.some(f=>f.s===x.s&&f.r===x.r));const d=rest.concat(fix.slice().reverse());d.forEach((x,k)=>x.id=k);
+  G={piles:[],deck:d};HIST=[];over=false;$('bHint').disabled=true;$('bUndo').style.visibility='hidden';render();tutShow();}
 // Start: ?resume=1 setzt das gespeicherte Spiel fort
-(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pat_save')||'null');}catch(_){}}
+(function boot(){if(TUT)return tutStart();let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pat_save')||'null');}catch(_){}}
   if(sv&&sv.G){G=sv.G;HIST=sv.HIST||[];render();check();}else start();})();
 </script></body></html>

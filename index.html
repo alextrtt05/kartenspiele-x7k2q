@@ -261,6 +261,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  </div>
  <button class="ib big main" id="patResume">Letztes Spiel fortsetzen</button>
  <button class="ib big" id="patNew">Neues Spiel</button>
+ <button class="ib big" id="patTut">Tutorial</button>
 </div>
 <div class="scr" id="scrPatRules"><div class="hdr"><button class="ib" id="patRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
  <h3>Ablauf</h3><ul><li>Du spielst allein mit 32 Karten (7 bis Ass).</li><li>Tippe auf den Stapel unten, um die oberste Karte zu ziehen. Sie kommt rechts an die Reihe.</li></ul>
@@ -1397,6 +1398,7 @@ $('tPat').onclick=openPatMenu;$('patHome').onclick=()=>showScr('scrHome');
 function patOpenGame(resume){patSave();const w=$('patWrap');w.innerHTML=`<iframe src="patience.html${resume?'?resume=1':''}" title="Patience"></iframe>`;w.classList.add('on');}
 $('patNew').onclick=()=>{try{localStorage.removeItem('pat_save');}catch(_){}patOpenGame(false);};
 $('patResume').onclick=()=>patOpenGame(true);
+$('patTut').onclick=()=>{patSave();const w=$('patWrap');w.innerHTML='<iframe src="patience.html?tutorial=1" title="Patience Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.pat==='exit'){$('patWrap').classList.remove('on');$('patWrap').innerHTML='';openPatMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
