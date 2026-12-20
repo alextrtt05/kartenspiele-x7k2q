@@ -141,8 +141,10 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .rules h3{margin:14px 0 4px;font-size:15px;color:#ffd54a}.rules p{margin:4px 0}.rules ul,.rules ol{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
 #ovAdv,#ovSkAdv{z-index:92}
 #scrSkRules{z-index:93}
-#skWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
-#skWrap.on{display:block}#skWrap iframe{width:100%;height:100%;border:0;display:block}
+#skWrap,#patWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
+#skWrap.on,#patWrap.on{display:block}#skWrap iframe,#patWrap iframe{width:100%;height:100%;border:0;display:block}
+#ovPatAdv{z-index:92}#scrPatRules{z-index:93}
+.patstats{text-align:center;color:#9bb;font-size:14px;margin:4px 0 2px}
 .optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;font-size:15px}
 .sw{width:52px;height:30px;border-radius:15px;background:#0f2016;border:1px solid #4a8a5a;position:relative;padding:0;flex-shrink:0;transition:background .2s}
 .sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#9bb;transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .2s}
@@ -195,6 +197,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 <div class="scr on" id="scrHome"><div class="hdr homehdr"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
+ <button class="tile" id="tPat"><span class="ico">🂱</span><span><b>Patience</b><br><small>allein, alle Karten auf 2 Haufen</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
 <div class="scr" id="scrRomme"><div class="hdr"><button class="ib" id="bHome">‹</button><h1>Rommé</h1><button class="ib qbtn" id="bRules" aria-label="Regeln">?</button></div>
@@ -251,6 +254,27 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optrow"><span>Augen-Zähler anzeigen</span><button class="sw" id="skAug" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="skAdvClose">Fertig</button></div></div></div>
 <div id="skWrap"></div>
+<div class="scr" id="scrPat"><div class="hdr"><button class="ib" id="patHome">‹</button><h1>Patience</h1><button class="ib qbtn" id="patRulesBtn" aria-label="Regeln">?</button></div>
+ <div class="panel">
+  <div class="patstats" id="patStats"></div>
+  <button class="ib advbtn" id="patAdvBtn">⚙ Einstellungen</button>
+ </div>
+ <button class="ib big main" id="patResume">Letztes Spiel fortsetzen</button>
+ <button class="ib big" id="patNew">Neues Spiel</button>
+</div>
+<div class="scr" id="scrPatRules"><div class="hdr"><button class="ib" id="patRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
+ <h3>Ablauf</h3><ul><li>Du spielst allein mit 52 oder 32 Karten.</li><li>Tippe auf den Stapel unten, um die oberste Karte zu ziehen. Sie kommt rechts an die Reihe.</li></ul>
+ <h3>Karten legen</h3><ul><li>Liegen zwei Karten mit genau einer Karte dazwischen und haben dieselbe Farbe (♣ ♠ ♥ ♦) oder denselben Wert, darf die mittlere Karte mit ihrem ganzen Haufen auf den linken Haufen.</li><li>Verglichen wird immer nur die oberste Karte eines Haufens.</li><li>Du musst Treffer selbst finden. Je nach Einstellung tippst du die mittlere Karte an oder ziehst sie auf die linke.</li><li>Du darfst jederzeit weiter ziehen, auch wenn noch ein Treffer liegt.</li></ul>
+ <h3>Gewinnen</h3><ul><li>Gewonnen hast du, wenn der Stapel leer ist und nur noch zwei Haufen liegen.</li><li>Ist der Stapel leer und kein Zug mehr möglich, ist das Spiel verloren.</li><li>„Zurück“ nimmt Züge zurück, „Tipp“ zeigt einen möglichen Zug.</li></ul>
+</div></div>
+<div class="ov" id="ovPatAdv"><div class="box"><h2>Einstellungen</h2>
+ <div class="optl">Kartenanzahl</div>
+ <div class="seg" id="patNSeg"><div class="knob"></div><button data-v="52">52 Karten</button><button data-v="32">32 Karten</button></div>
+ <div class="optl">Mittlere Karte ablegen per</div>
+ <div class="seg" id="patMSeg"><div class="knob"></div><button data-v="tap">Antippen</button><button data-v="drag">Ziehen</button></div>
+ <p style="font-size:13px;color:#9bb">Die Kartenanzahl gilt ab dem nächsten neuen Spiel.</p>
+ <div class="btns"><button class="ib" id="patAdvClose">Fertig</button></div></div></div>
+<div id="patWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Ziel</h3><p>Als Erster alle Karten loswerden. Wer am Ende über alle Runden die wenigsten Punkte hat, gewinnt.</p>
 <h3>Karten</h3><p>2 Kartenspiele mit 6 Jokern (110 Karten). Jeder bekommt 12 Karten, der Startspieler 13. Er zieht in seinem ersten Zug nicht.</p>
@@ -1322,7 +1346,7 @@ function hasSave(){try{return!!localStorage.getItem('romme_save');}catch(_){retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('pagehide',saveGame);
 // ---------- Bildschirme ----------
-function showScr(id){for(const s of ['scrHome','scrRomme','scrSk'])$(s).classList.toggle('on',s===id);}
+function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat'])$(s).classList.toggle('on',s===id);}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
@@ -1362,6 +1386,23 @@ $('skNew').onclick=()=>{try{localStorage.removeItem('sk_save');}catch(_){}skOpen
 $('skResume').onclick=()=>skOpenGame(true);
 $('skTut').onclick=()=>{skSave();const w=$('skWrap');w.innerHTML='<iframe src="offiziersskat.html?tutorial=1" title="Offiziersskat Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.sk==='exit'){$('skWrap').classList.remove('on');$('skWrap').innerHTML='';openSkMenu();}});
+// ================= Patience: Menü und Spiel im eigenen Rahmen =================
+let PATC={n:52,m:'tap'};try{Object.assign(PATC,JSON.parse(localStorage.getItem('pat_set')||'{}'));}catch(_){}
+const patSave=()=>{try{localStorage.setItem('pat_set',JSON.stringify(PATC));}catch(_){}};
+const patHasSave=()=>{try{return!!localStorage.getItem('pat_save');}catch(_){return false;}};
+function patDrawAdv(){$('patNSeg').classList.toggle('r',PATC.n===32);$('patNSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===PATC.n));
+  $('patMSeg').classList.toggle('r',PATC.m==='drag');$('patMSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===PATC.m));}
+$('patNSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{PATC.n=+b.dataset.v;patSave();patDrawAdv();});
+$('patMSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{PATC.m=b.dataset.v;patSave();patDrawAdv();});
+$('patAdvBtn').onclick=()=>{patDrawAdv();$('ovPatAdv').classList.add('on');};$('patAdvClose').onclick=()=>$('ovPatAdv').classList.remove('on');
+$('patRulesBtn').onclick=()=>{$('scrPatRules').classList.add('on');$('scrPatRules').scrollTop=0;};$('patRulesClose').onclick=()=>$('scrPatRules').classList.remove('on');
+function openPatMenu(){$('patResume').disabled=!patHasSave();let st={g:0,w:0};try{Object.assign(st,JSON.parse(localStorage.getItem('pat_stats')||'{}'));}catch(_){}
+  $('patStats').textContent=st.g?`Gespielt: ${st.g} · Gewonnen: ${st.w}`:'Noch kein Spiel gespielt';showScr('scrPat');}
+$('tPat').onclick=openPatMenu;$('patHome').onclick=()=>showScr('scrHome');
+function patOpenGame(resume){patSave();const w=$('patWrap');w.innerHTML=`<iframe src="patience.html${resume?'?resume=1':''}" title="Patience"></iframe>`;w.classList.add('on');}
+$('patNew').onclick=()=>{try{localStorage.removeItem('pat_save');}catch(_){}patOpenGame(false);};
+$('patResume').onclick=()=>patOpenGame(true);
+window.addEventListener('message',e=>{if(e.data&&e.data.pat==='exit'){$('patWrap').classList.remove('on');$('patWrap').innerHTML='';openPatMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
 $('bLang').onclick=()=>toast('Weitere Sprachen kommen bald.');

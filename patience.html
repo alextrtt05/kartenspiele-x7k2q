@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Patience</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ib{background:#2e5e3e;color:#fff;border:1px solid #4a8a5a;border-radius:10px;padding:8px 12px;font:inherit;font-size:15px;box-shadow:0 3px 0 #10251a;transition:transform .09s,box-shadow .09s}
+.ib:active{transform:translateY(3px);box-shadow:0 0 0 #10251a}
+.ib:disabled{opacity:.4}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px}
+#info{flex:1;font-size:14px;color:#cfe}
+:root{--cw:66px;--ch:95px}
+#field{flex:1;overflow-y:auto;padding:6px 10px 10px}
+#row{display:grid;grid-template-columns:repeat(auto-fill,var(--cw));gap:12px 8px;justify-content:center}
+.pile{position:relative;width:var(--cw);height:var(--ch)}
+.pile.deep::before,.pile.deep::after{content:'';position:absolute;inset:0;border-radius:7px;background:#e8e8e8;border:1px solid #999}
+.pile.deep::before{transform:translate(3px,3px)}
+.pile.deep::after{transform:translate(1.5px,1.5px)}
+.pile .card{position:absolute;left:0;top:0;z-index:1}
+.pile .cnt{position:absolute;right:-5px;top:-7px;z-index:2;background:#ffd54a;color:#1e3d2a;font-size:11px;font-weight:bold;border-radius:9px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;box-shadow:0 1px 3px #0008}
+.pile.hint .card{box-shadow:0 0 0 3px #ffd54a,0 2px 6px #000a}
+.pile.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.card{width:var(--cw);height:var(--ch);border:1px solid #999;border-radius:7px;background:#fff;color:#111;position:relative;box-shadow:0 1px 3px #0006}
+.card.red{color:#c62828}
+.card .ci{position:absolute;left:3px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.card .ci b{font-size:calc(var(--cw)*.3);letter-spacing:-1.5px}
+.card .ci span{font-size:calc(var(--cw)*.27)}
+.card .cc{position:absolute;right:4px;bottom:3px;font-size:calc(var(--cw)*.5);line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#2c4f86,#2c4f86 5px,#3a62a3 5px,#3a62a3 10px);border-color:#cfd6e6}
+.fly{position:fixed;z-index:50;pointer-events:none;margin:0}
+#bottom{position:relative;display:flex;justify-content:center;padding:10px 14px 26px;--cw:72px;--ch:104px}
+#deck{position:relative;width:var(--cw);height:var(--ch);cursor:pointer}
+#deck.empty .card{opacity:.25}
+#deck .lbl{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:12px;color:#cfe}
+#msg{position:absolute;left:10px;right:10px;bottom:100%;text-align:center;color:#ffd54a;font-size:14px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .3s}
+#msg.on{opacity:1}
+.pile.drag{opacity:.3}
+body.dragmode .pile{touch-action:none}
+.pile.target .card{box-shadow:0 0 0 3px #7fe08a,0 2px 6px #000a}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+.ov.show{display:flex}
+.box{background:#16271d;border:1px solid #4a8a5a;border-radius:14px;padding:18px;width:100%;max-width:380px}
+.box h2{margin:0 0 12px;color:#ffd54a;font-size:22px}
+.box p{margin:6px 0;font-size:14px;line-height:1.45;color:#dfe}
+.seg{display:flex;background:#0e1b14;border:1px solid #2e5e3e;border-radius:12px;padding:3px;margin:6px 0 12px}
+.seg button{flex:1;background:none;border:0;color:#cfe;font:inherit;font-size:16px;padding:10px;border-radius:9px}
+.seg button.on{background:#ffd54a;color:#1e3d2a;font-weight:bold}
+.big{width:100%;margin-top:10px;font-size:17px;padding:12px}
+.big.main{background:#ffd54a;color:#1e3d2a;border-color:#ffd54a;font-weight:bold;box-shadow:0 4px 0 #9c7f1c}
+#endTitle{font-size:26px;text-align:center}
+</style></head><body>
+<div id="app">
+ <div id="top"><button class="ib" id="bMenu">☰</button><div id="info"></div><button class="ib" id="bHint">Tipp</button><button class="ib" id="bUndo">Zurück</button></div>
+ <div id="field"><div id="row"></div></div>
+ <div id="bottom"><div id="deck"><div class="card back"></div><div class="lbl" id="deckLbl"></div></div><div id="msg"></div></div>
+</div>
+
+<div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p>Das Spiel wird gespeichert und kann im Patience-Menü fortgesetzt werden.</p>
+ <button class="ib big main" id="bClose">Weiterspielen</button><button class="ib big" id="bQuit">Zum Patience-Menü</button></div></div>
+
+<div class="ov" id="ovEnd"><div class="box">
+ <div id="endTitle"></div><p id="endText" style="text-align:center"></p>
+ <button class="ib big main" id="bAgain">Neues Spiel</button>
+ <button class="ib big" id="bEndMenu">Zum Patience-Menü</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SU=['♣','♠','♥','♦'],RK52=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
+let SET={n:52,m:'tap'};try{Object.assign(SET,JSON.parse(localStorage.getItem('pat_set')||'{}'));}catch(_){}
+let ST={g:0,w:0};try{Object.assign(ST,JSON.parse(localStorage.getItem('pat_stats')||'{}'));}catch(_){}
+const saveSet=()=>{try{localStorage.setItem('pat_set',JSON.stringify(SET));localStorage.setItem('pat_stats',JSON.stringify(ST));}catch(_){}};
+let G=null,HIST=[],busy=false,over=false,lastWin=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function newDeck(n){const rk=n===32?RK52.slice(5):RK52,d=[];let id=0;for(let s=0;s<4;s++)for(const r of rk)d.push({id:id++,s,r});
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}return d;}
+const tp=p=>p[p.length-1];
+const match=(a,b)=>a.s===b.s||a.r===b.r;
+// Index der mittleren Haufen, die gerade passen
+function moves(){const P=G.piles,m=[];for(let i=1;i<P.length-1;i++)if(match(tp(P[i-1]),tp(P[i+1])))m.push(i);return m;}
+const snap=()=>JSON.stringify(G);
+function save(){try{if(G&&!over)localStorage.setItem('pat_save',JSON.stringify({G,HIST:HIST.slice(-60)}));}catch(_){}}
+function clearSave(){try{localStorage.removeItem('pat_save');}catch(_){}}
+function exitToMenu(){save();if(window.parent!==window)window.parent.postMessage({pat:'exit'},'*');else location.reload();}
+
+function cardEl(c){const d=document.createElement('div');if(!c){d.className='card back';return d;}
+  d.className='card'+(c.s>=2?' red':'');d.innerHTML=`<div class="ci"><b>${c.r}</b><span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
+function render(hideLast){const row=$('row');row.innerHTML='';
+  G.piles.forEach((p,i)=>{const d=document.createElement('div');d.className='pile'+(p.length>1?' deep':'');d.dataset.i=i;d.dataset.k=p[0].id;
+    d.appendChild(cardEl(tp(p)));    if(hideLast&&i===G.piles.length-1)d.style.visibility='hidden';d.onclick=()=>{if(SET.m==='tap')tapPile(i,d);};d.onpointerdown=e=>{if(SET.m==='drag')dragStart(e,i,d);};row.appendChild(d);});
+  $('deck').classList.toggle('empty',!G.deck.length);$('deckLbl').textContent=G.deck.length?G.deck.length+' Karten':'leer';
+  $('info').textContent=`Haufen: ${G.piles.length}`;$('bUndo').disabled=!HIST.length||busy;}
+let msgT=0;const msg=t=>{$('msg').textContent=t;$('msg').classList.toggle('on',!!t);clearTimeout(msgT);if(t)msgT=setTimeout(()=>$('msg').classList.remove('on'),2600);};
+
+function start(){G={piles:[],deck:newDeck(SET.n)};HIST=[];over=false;busy=false;$('ovEnd').classList.remove('show');save();
+  render();msg('');}
+
+async function draw(){if(busy||over||!G.deck.length)return;busy=true;HIST.push(snap());clearHint();
+  const c=G.deck.pop();G.piles.push([c]);render(true);
+  const el=$('row').lastChild;el.scrollIntoView({block:'nearest'});const to=el.getBoundingClientRect(),fr=$('deck').getBoundingClientRect();
+  const f=cardEl(c);f.classList.add('fly');Object.assign(f.style,{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px','--cw':fr.width+'px'});document.body.appendChild(f);
+  try{await f.animate([{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px'},{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'}],{duration:220,easing:'ease-out',fill:'forwards'}).finished;}catch(_){}
+  el.style.visibility='';f.remove();busy=false;render();check();}
+
+const legalMid=i=>{const P=G.piles;return i>0&&i<P.length-1&&match(tp(P[i-1]),tp(P[i+1]));};
+function nope(i,el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+  const P=G.piles;msg(i===0||i===P.length-1?'Nur die mittlere von drei Karten darf gelegt werden.':'Die beiden äußeren Karten passen nicht zusammen.');}
+async function tapPile(i,el){if(busy||over)return;if(!legalMid(i))return nope(i,el);await merge(i,el,null);}
+// Ziehen: mittlere Karte auf die linke ziehen
+function dragStart(e,i,el){if(busy||over)return;const r=el.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let g=null,tgt=null;
+  const mv=ev=>{if(!g){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;g=el.cloneNode(true);g.classList.add('fly');g.style.transform='scale(1.06)';document.body.appendChild(g);el.classList.add('drag');}
+    g.style.left=ev.clientX-ox+'px';g.style.top=ev.clientY-oy+'px';
+    const left=$('row').children[i-1];let over=false;if(left){const q=left.getBoundingClientRect();over=ev.clientX>q.left-10&&ev.clientX<q.right+10&&ev.clientY>q.top-10&&ev.clientY<q.bottom+10;}
+    if(tgt&&!over){tgt.classList.remove('target');tgt=null;}if(over&&!tgt&&legalMid(i)){tgt=left;tgt.classList.add('target');}};
+  const up=async ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+    if(!g)return;if(tgt){tgt.classList.remove('target');el.classList.remove('drag');await merge(i,el,g);return;}
+    const gr=g.getBoundingClientRect();try{await g.animate([{left:gr.left+'px',top:gr.top+'px'},{left:r.left+'px',top:r.top+'px'}],{duration:180,easing:'ease-out',fill:'forwards'}).finished;}catch(_){}
+    g.remove();el.classList.remove('drag');const left=$('row').children[i-1];if(left){const q=left.getBoundingClientRect();if(ev.clientX>q.left-10&&ev.clientX<q.right+10&&ev.clientY>q.top-10&&ev.clientY<q.bottom+10)nope(i,el);}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
+async function merge(i,el,g){const P=G.piles;
+  busy=true;HIST.push(snap());clearHint();
+  const piles=[...$('row').children],old=new Map(piles.map(p=>[p.dataset.k,p.getBoundingClientRect()]));
+  const fr=(g||el).getBoundingClientRect(),to=piles[i-1].getBoundingClientRect();
+  // mittlerer Haufen fliegt auf den linken
+  const f=g||el.cloneNode(true);f.classList.add('fly');f.style.transform='';Object.assign(f.style,{left:fr.left+'px',top:fr.top+'px'});if(!g)document.body.appendChild(f);el.style.visibility='hidden';
+  try{await f.animate([{left:fr.left+'px',top:fr.top+'px'},{left:to.left+'px',top:to.top+'px'}],{duration:230,easing:'ease-in-out',fill:'forwards'}).finished;}catch(_){}
+  P[i-1]=P[i-1].concat(P[i]);P.splice(i,1);render();f.remove();
+  // restliche Haufen rutschen nach
+  const anims=[];for(const p of $('row').children){const o=old.get(p.dataset.k);if(!o)continue;const n=p.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;
+    if(dx||dy)anims.push(p.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:220,easing:'ease-out'}).finished.catch(()=>{}));}
+  await Promise.all(anims);busy=false;render();check();}
+
+function check(){const m=moves();save();
+  if(G.deck.length)return;
+  if(G.piles.length<=2)return end(true);
+  if(!m.length)return end(false);}
+function end(win){over=true;lastWin=win;ST.g++;if(win)ST.w++;saveSet();clearSave();
+  $('endTitle').textContent=win?'🎉 Gewonnen!':'Keine Züge mehr';
+  $('endText').textContent=win?'Alle Karten liegen auf zwei Haufen.':`Am Ende liegen noch ${G.piles.length} Haufen.`;
+  setTimeout(()=>$('ovEnd').classList.add('show'),win?400:700);}
+
+function clearHint(){for(const p of $('row').children)p.classList.remove('hint');}
+$('bHint').onclick=()=>{if(busy||over)return;clearHint();const m=moves();
+  if(m.length){const el=$('row').children[m[0]];el.classList.add('hint');el.scrollIntoView({block:'nearest'});msg('Diese Karte kannst du antippen.');}
+  else msg(G.deck.length?'Gerade kein Treffer. Zieh eine Karte.':'Kein Treffer mehr möglich.');};
+$('bUndo').onclick=()=>{if(busy||!HIST.length)return;G=JSON.parse(HIST.pop());if(over){over=false;ST.g--;if(lastWin)ST.w--;saveSet();}$('ovEnd').classList.remove('show');render();check();msg('');};
+$('deck').onclick=draw;
+$('bAgain').onclick=start;
+$('bMenu').onclick=()=>$('ovMenu').classList.add('show');$('bClose').onclick=()=>$('ovMenu').classList.remove('show');
+$('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};$('bEndMenu').onclick=()=>{$('ovEnd').classList.remove('show');exitToMenu();};
+document.body.classList.toggle('dragmode',SET.m==='drag');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});window.addEventListener('pagehide',save);
+// Start: ?resume=1 setzt das gespeicherte Spiel fort
+(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pat_save')||'null');}catch(_){}}
+  if(sv&&sv.G){G=sv.G;HIST=sv.HIST||[];render();check();}else start();})();
+</script></body></html>

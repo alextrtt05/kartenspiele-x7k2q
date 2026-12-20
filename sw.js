@@ -1,7 +1,7 @@
-// Kartenspiele – Service Worker (Version 15fa41ad87)
+// Kartenspiele – Service Worker (Version 14ea7297d8)
 // Online: immer die neueste Version laden; offline: gespeicherte Version nutzen
-const CACHE='kartenspiele-15fa41ad87';
-const FILES=['./','index.html','offiziersskat.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const CACHE='kartenspiele-14ea7297d8';
+const FILES=['./','index.html','offiziersskat.html','patience.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
