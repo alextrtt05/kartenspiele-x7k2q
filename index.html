@@ -287,11 +287,13 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 </div>
 <div class="scr" id="scrMmRules"><div class="hdr"><button class="ib" id="mmRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
  <h3>Ablauf</h3><ul><li>32 Karten, du spielst gegen 3 Bots. Jeder bekommt 5 Karten, eine Karte liegt offen auf dem Ablagestapel.</li><li>Leg eine Karte mit gleicher Farbe oder gleichem Wert auf den Ablagestapel.</li><li>Kannst oder willst du nicht legen, tippe auf den Stapel und zieh eine Karte. Passt sie, darfst du sie gleich legen (abschaltbar in den Einstellungen), sonst ist der Nächste dran.</li></ul>
- <h3>Sonderkarten</h3><ul><li><b>7:</b> Der Nächste zieht 2 Karten, außer er legt selbst eine 7. Dann zieht der Übernächste 4 usw.</li><li><b>Bube:</b> Passt auf alles (Bube auf Bube nur, wenn in den Einstellungen erlaubt). Du wünschst dir eine Farbe.</li><li><b>Ass:</b> Der Nächste setzt aus.</li><li><b>10:</b> Richtungswechsel, wenn in den Einstellungen eingeschaltet.</li></ul>
+ <h3>Sonderkarten</h3><ul><li><b>7:</b> Der Nächste zieht 2 Karten, außer er legt selbst eine 7. Dann zieht der Übernächste 4 usw.</li><li><b>Bube:</b> Passt auf alles (Bube auf Bube nur, wenn in den Einstellungen erlaubt). Du wünschst dir eine Farbe.</li><li><b>Ass:</b> Der Nächste setzt aus. Ist „Ass mit Ass abwehren“ an, darf er ein Ass dazwischenlegen, dann setzt der Übernächste aus.</li><li><b>10:</b> Richtungswechsel, wenn in den Einstellungen eingeschaltet.</li></ul>
  <h3>Mau</h3><ul><li>Direkt nachdem du deine vorletzte Karte gelegt hast, musst du Mau sagen: per Knopf oder Doppeltipp, je nach Einstellung.</li><li>Du hast nur kurz Zeit, bis der Nächste spielt. Vergisst du es, bekommst du 1 Strafkarte.</li></ul>
- <h3>Gewinnen</h3><ul><li>Wer zuerst keine Karten mehr hat, gewinnt die Runde.</li></ul>
+ <h3>Gewinnen</h3><ul><li>Wer zuerst keine Karten mehr hat, gewinnt die Runde.</li><li>Die anderen bekommen Strafpunkte für ihre Restkarten: 7–10 nach Augenzahl, Bube 20, Dame 3, König 4, Ass 11.</li><li>Nach der eingestellten Rundenzahl gewinnt, wer die wenigsten Strafpunkte hat (Siegertreppchen). Bei ∞ geht es endlos weiter.</li></ul>
 </div></div>
 <div class="ov" id="ovMmAdv"><div class="box"><h2>Erweiterte Einstellungen</h2>
+ <div class="optl">Runden pro Spiel</div>
+ <div class="stepper"><button class="ib stp" id="mmRMinus">−</button><div class="stv"><b id="mmRVal">5</b><small id="mmRSub">Runden</small></div><button class="ib stp" id="mmRPlus">+</button></div>
  <div class="optl">Karten legen per</div>
  <div class="seg" id="mmPlaySeg"><div class="knob"></div><button data-v="drag">Ziehen</button><button data-v="tap">Antippen</button></div>
  <div class="optl">Mau sagen per</div>
@@ -299,6 +301,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optrow"><span>10 = Richtungswechsel</span><button class="sw" id="mmTen" role="switch"><i></i></button></div>
  <div class="optrow"><span>Bube auf Bube erlaubt</span><button class="sw" id="mmBB" role="switch"><i></i></button></div>
  <div class="optrow"><span>Gezogene Karte sofort legen</span><button class="sw" id="mmDP" role="switch"><i></i></button></div>
+ <div class="optrow"><span>Ass mit Ass abwehren<br><small style="color:#9bb">Wer aussetzen muss, darf ein Ass dazwischenlegen</small></span><button class="sw" id="mmAC" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="mmAdvClose">Fertig</button></div></div></div>
 <div id="mmWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
@@ -1429,7 +1432,7 @@ $('patResume').onclick=()=>patOpenGame(true);
 $('patTut').onclick=()=>{patSave();const w=$('patWrap');w.innerHTML='<iframe src="patience.html?tutorial=1" title="Patience Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.pat==='exit'){$('patWrap').classList.remove('on');$('patWrap').innerHTML='';openPatMenu();}});
 // ================= Mau Mau: Menü und Spiel im eigenen Rahmen =================
-let MMC={mau:'btn',ten:false,bb:false,dp:true,level:'mittel',play:'drag'};try{Object.assign(MMC,JSON.parse(localStorage.getItem('mm_set')||'{}'));}catch(_){}
+let MMC={mau:'btn',ten:false,bb:false,dp:true,level:'mittel',play:'drag',rounds:5,ac:false};try{Object.assign(MMC,JSON.parse(localStorage.getItem('mm_set')||'{}'));}catch(_){}
 const mmSave=()=>{try{localStorage.setItem('mm_set',JSON.stringify(MMC));}catch(_){}};
 const mmHasSave=()=>{try{return!!localStorage.getItem('mm_save');}catch(_){return false;}};
 let mmPos=LV.indexOf(MMC.level),mmAnim=0;if(mmPos<0)mmPos=1;
@@ -1446,9 +1449,11 @@ function mmSetLv(i){MMC.level=LV[i];mmSave();mmAnimTo(i);}
   document.querySelectorAll('#mmLvl .marks span').forEach(s=>s.addEventListener('click',()=>mmSetLv(+s.dataset.v)));}
 mmDraw();
 function mmDrawAdv(){for(const [id,k] of [['mmPlaySeg','play'],['mmMauSeg','mau']]){const sg=$(id),bs=[...sg.querySelectorAll('button')];sg.classList.toggle('r',bs[1].dataset.v===MMC[k]);bs.forEach(b=>b.classList.toggle('on',b.dataset.v===MMC[k]));}
-  $('mmTen').classList.toggle('on',!!MMC.ten);$('mmBB').classList.toggle('on',!!MMC.bb);$('mmDP').classList.toggle('on',!!MMC.dp);}
+  const n=+MMC.rounds;$('mmRVal').textContent=n?n:'∞';$('mmRSub').textContent=n?(n===1?'Runde':'Runden'):'unendlich';$('mmRMinus').disabled=n<=0;$('mmRPlus').disabled=n>=20;
+  $('mmAC').classList.toggle('on',!!MMC.ac);$('mmTen').classList.toggle('on',!!MMC.ten);$('mmBB').classList.toggle('on',!!MMC.bb);$('mmDP').classList.toggle('on',!!MMC.dp);}
 for(const [id,k] of [['mmPlaySeg','play'],['mmMauSeg','mau']])$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{MMC[k]=b.dataset.v;mmSave();mmDrawAdv();});
-for(const [id,k] of [['mmTen','ten'],['mmBB','bb'],['mmDP','dp']])$(id).onclick=()=>{MMC[k]=!MMC[k];mmSave();mmDrawAdv();};
+$('mmRMinus').onclick=()=>{MMC.rounds=Math.max(0,+MMC.rounds-1);mmSave();mmDrawAdv();};$('mmRPlus').onclick=()=>{MMC.rounds=Math.min(20,+MMC.rounds+1);mmSave();mmDrawAdv();};
+for(const [id,k] of [['mmTen','ten'],['mmBB','bb'],['mmDP','dp'],['mmAC','ac']])$(id).onclick=()=>{MMC[k]=!MMC[k];mmSave();mmDrawAdv();};
 $('mmAdvBtn').onclick=()=>{mmDrawAdv();$('ovMmAdv').classList.add('on');};$('mmAdvClose').onclick=()=>$('ovMmAdv').classList.remove('on');
 $('mmRulesBtn').onclick=()=>{$('scrMmRules').classList.add('on');$('scrMmRules').scrollTop=0;};$('mmRulesClose').onclick=()=>$('scrMmRules').classList.remove('on');
 function openMmMenu(){$('mmResume').disabled=!mmHasSave();showScr('scrMm');}
