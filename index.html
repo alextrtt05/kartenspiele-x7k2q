@@ -141,9 +141,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .rules h3{margin:14px 0 4px;font-size:15px;color:#ffd54a}.rules p{margin:4px 0}.rules ul,.rules ol{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
 #ovAdv,#ovSkAdv{z-index:92}
 #scrSkRules{z-index:93}
-#skWrap,#patWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
-#skWrap.on,#patWrap.on{display:block}#skWrap iframe,#patWrap iframe{width:100%;height:100%;border:0;display:block}
-#ovPatAdv{z-index:92}#scrPatRules{z-index:93}
+#skWrap,#patWrap,#mmWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
+#skWrap.on,#patWrap.on,#mmWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe{width:100%;height:100%;border:0;display:block}
+#ovPatAdv,#ovMmAdv{z-index:92}#scrPatRules,#scrMmRules{z-index:93}
 .patstats{text-align:center;color:#9bb;font-size:14px;margin:4px 0 2px}
 .optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;font-size:15px}
 .sw{width:52px;height:30px;border-radius:15px;background:#0f2016;border:1px solid #4a8a5a;position:relative;padding:0;flex-shrink:0;transition:background .2s}
@@ -197,6 +197,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 <div class="scr on" id="scrHome"><div class="hdr homehdr"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
+ <button class="tile" id="tMm"><span class="ico">🂷</span><span><b>Mau Mau</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tPat"><span class="ico">🂱</span><span><b>Patience</b><br><small>allein, alle Karten auf 2 Haufen</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
@@ -273,6 +274,33 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="seg" id="patMSeg"><div class="knob"></div><button data-v="tap">Antippen</button><button data-v="drag">Ziehen</button></div>
  <div class="btns"><button class="ib" id="patAdvClose">Fertig</button></div></div></div>
 <div id="patWrap"></div>
+<div class="scr" id="scrMm"><div class="hdr"><button class="ib" id="mmHome">‹</button><h1>Mau Mau</h1><button class="ib qbtn" id="mmRulesBtn" aria-label="Regeln">?</button></div>
+ <div class="panel">
+  <div style="font-size:15px;margin-top:6px">Schwierigkeitsgrad</div>
+  <div class="lvl" id="mmLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="mmLvlTrk"><div class="bar"></div><div class="fill" id="mmLvlFill"></div>
+   <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="mmLvlThumb"></div></div>
+   <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
+  <button class="ib advbtn" id="mmAdvBtn">⚙ Erweiterte Einstellungen</button>
+ </div>
+ <button class="ib big main" id="mmResume">Letztes Spiel fortsetzen</button>
+ <button class="ib big" id="mmNew">Neues Spiel</button>
+</div>
+<div class="scr" id="scrMmRules"><div class="hdr"><button class="ib" id="mmRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
+ <h3>Ablauf</h3><ul><li>32 Karten, du spielst gegen 3 Bots. Jeder bekommt 5 Karten, eine Karte liegt offen auf dem Ablagestapel.</li><li>Leg eine Karte mit gleicher Farbe oder gleichem Wert auf den Ablagestapel.</li><li>Kannst oder willst du nicht legen, tippe auf den Stapel und zieh eine Karte. Passt sie, darfst du sie gleich legen (abschaltbar in den Einstellungen), sonst ist der Nächste dran.</li></ul>
+ <h3>Sonderkarten</h3><ul><li><b>7:</b> Der Nächste zieht 2 Karten, außer er legt selbst eine 7. Dann zieht der Übernächste 4 usw.</li><li><b>Bube:</b> Passt auf alles (Bube auf Bube nur, wenn in den Einstellungen erlaubt). Du wünschst dir eine Farbe.</li><li><b>Ass:</b> Der Nächste setzt aus.</li><li><b>10:</b> Richtungswechsel, wenn in den Einstellungen eingeschaltet.</li></ul>
+ <h3>Mau</h3><ul><li>Direkt nachdem du deine vorletzte Karte gelegt hast, musst du Mau sagen: per Knopf oder Doppeltipp, je nach Einstellung.</li><li>Du hast nur kurz Zeit, bis der Nächste spielt. Vergisst du es, bekommst du 1 Strafkarte.</li></ul>
+ <h3>Gewinnen</h3><ul><li>Wer zuerst keine Karten mehr hat, gewinnt die Runde.</li></ul>
+</div></div>
+<div class="ov" id="ovMmAdv"><div class="box"><h2>Erweiterte Einstellungen</h2>
+ <div class="optl">Karten legen per</div>
+ <div class="seg" id="mmPlaySeg"><div class="knob"></div><button data-v="drag">Ziehen</button><button data-v="tap">Antippen</button></div>
+ <div class="optl">Mau sagen per</div>
+ <div class="seg" id="mmMauSeg"><div class="knob"></div><button data-v="btn">Knopf</button><button data-v="dbl">Doppeltipp</button></div>
+ <div class="optrow"><span>10 = Richtungswechsel</span><button class="sw" id="mmTen" role="switch"><i></i></button></div>
+ <div class="optrow"><span>Bube auf Bube erlaubt</span><button class="sw" id="mmBB" role="switch"><i></i></button></div>
+ <div class="optrow"><span>Gezogene Karte sofort legen</span><button class="sw" id="mmDP" role="switch"><i></i></button></div>
+ <div class="btns"><button class="ib" id="mmAdvClose">Fertig</button></div></div></div>
+<div id="mmWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Ziel</h3><p>Als Erster alle Karten loswerden. Wer am Ende über alle Runden die wenigsten Punkte hat, gewinnt.</p>
 <h3>Karten</h3><p>2 Kartenspiele mit 6 Jokern (110 Karten). Jeder bekommt 12 Karten, der Startspieler 13. Er zieht in seinem ersten Zug nicht.</p>
@@ -1344,7 +1372,7 @@ function hasSave(){try{return!!localStorage.getItem('romme_save');}catch(_){retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('pagehide',saveGame);
 // ---------- Bildschirme ----------
-function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat'])$(s).classList.toggle('on',s===id);}
+function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm'])$(s).classList.toggle('on',s===id);}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
@@ -1400,6 +1428,35 @@ $('patNew').onclick=()=>{try{localStorage.removeItem('pat_save');}catch(_){}patO
 $('patResume').onclick=()=>patOpenGame(true);
 $('patTut').onclick=()=>{patSave();const w=$('patWrap');w.innerHTML='<iframe src="patience.html?tutorial=1" title="Patience Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.pat==='exit'){$('patWrap').classList.remove('on');$('patWrap').innerHTML='';openPatMenu();}});
+// ================= Mau Mau: Menü und Spiel im eigenen Rahmen =================
+let MMC={mau:'btn',ten:false,bb:false,dp:true,level:'mittel',play:'drag'};try{Object.assign(MMC,JSON.parse(localStorage.getItem('mm_set')||'{}'));}catch(_){}
+const mmSave=()=>{try{localStorage.setItem('mm_set',JSON.stringify(MMC));}catch(_){}};
+const mmHasSave=()=>{try{return!!localStorage.getItem('mm_save');}catch(_){return false;}};
+let mmPos=LV.indexOf(MMC.level),mmAnim=0;if(mmPos<0)mmPos=1;
+function mmDraw(){const x=Math.max(0,Math.min(2,mmPos)),col=lvlColor(x),pc=x*50+'%';$('mmLvlFill').style.width=pc;$('mmLvlFill').style.background=col;
+  $('mmLvlThumb').style.left=pc;$('mmLvlThumb').style.background=col;const n=Math.round(x);
+  document.querySelectorAll('#mmLvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===n);s.style.color=i===n?col:'';});}
+function mmAnimTo(to){cancelAnimationFrame(mmAnim);const from=mmPos,t0=performance.now(),D=200+Math.abs(to-from)*120;
+  const f=t=>{const k=Math.min(1,(t-t0)/D);mmPos=from+(to-from)*(1-Math.pow(1-k,3));mmDraw();if(k<1)mmAnim=requestAnimationFrame(f);};mmAnim=requestAnimationFrame(f);}
+function mmSetLv(i){MMC.level=LV[i];mmSave();mmAnimTo(i);}
+{const trk=$('mmLvlTrk'),root=$('mmLvl');const at=e=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-r.left)/r.width*2));};
+  root.addEventListener('pointerdown',e=>{if(e.target.dataset.v!=null)return;cancelAnimationFrame(mmAnim);root.setPointerCapture(e.pointerId);root.classList.add('drag');mmPos=at(e);mmDraw();
+    const mv=ev=>{mmPos=at(ev);mmDraw();};const up=()=>{root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',up);root.classList.remove('drag');mmSetLv(Math.round(mmPos));};
+    root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);});
+  document.querySelectorAll('#mmLvl .marks span').forEach(s=>s.addEventListener('click',()=>mmSetLv(+s.dataset.v)));}
+mmDraw();
+function mmDrawAdv(){for(const [id,k] of [['mmPlaySeg','play'],['mmMauSeg','mau']]){const sg=$(id),bs=[...sg.querySelectorAll('button')];sg.classList.toggle('r',bs[1].dataset.v===MMC[k]);bs.forEach(b=>b.classList.toggle('on',b.dataset.v===MMC[k]));}
+  $('mmTen').classList.toggle('on',!!MMC.ten);$('mmBB').classList.toggle('on',!!MMC.bb);$('mmDP').classList.toggle('on',!!MMC.dp);}
+for(const [id,k] of [['mmPlaySeg','play'],['mmMauSeg','mau']])$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{MMC[k]=b.dataset.v;mmSave();mmDrawAdv();});
+for(const [id,k] of [['mmTen','ten'],['mmBB','bb'],['mmDP','dp']])$(id).onclick=()=>{MMC[k]=!MMC[k];mmSave();mmDrawAdv();};
+$('mmAdvBtn').onclick=()=>{mmDrawAdv();$('ovMmAdv').classList.add('on');};$('mmAdvClose').onclick=()=>$('ovMmAdv').classList.remove('on');
+$('mmRulesBtn').onclick=()=>{$('scrMmRules').classList.add('on');$('scrMmRules').scrollTop=0;};$('mmRulesClose').onclick=()=>$('scrMmRules').classList.remove('on');
+function openMmMenu(){$('mmResume').disabled=!mmHasSave();showScr('scrMm');}
+$('tMm').onclick=openMmMenu;$('mmHome').onclick=()=>showScr('scrHome');
+function mmOpenGame(resume){mmSave();const w=$('mmWrap');w.innerHTML=`<iframe src="maumau.html${resume?'?resume=1':''}" title="Mau Mau"></iframe>`;w.classList.add('on');}
+$('mmNew').onclick=()=>{try{localStorage.removeItem('mm_save');}catch(_){}mmOpenGame(false);};
+$('mmResume').onclick=()=>mmOpenGame(true);
+window.addEventListener('message',e=>{if(e.data&&e.data.mm==='exit'){$('mmWrap').classList.remove('on');$('mmWrap').innerHTML='';openMmMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
 $('bLang').onclick=()=>toast('Weitere Sprachen kommen bald.');
