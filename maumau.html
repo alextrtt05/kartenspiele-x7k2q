@@ -167,7 +167,10 @@ function canPlay(c){if(S.skip)return c.r==='A';if(S.pen)return c.r==='7';
   if(S.wish!=null)return c.s===S.wish;
   return c.s===tp().s||c.r===tp().r;}
 const playable=p=>S.hands[p].filter(canPlay);
-const nextP=(p,k=1)=>((p+k*S.dir)%4+4)%4;
+// nächster Spieler, der noch Karten hat
+function nextP(p,k=1){let q=p;for(let i=0;i<k;i++){let n=0;do{q=((q+S.dir)%4+4)%4;n++;}while(S.out.includes(q)&&n<4);}return q;}
+// Bist du schon fertig, spielen die Bots schneller
+const SPD=()=>S&&S.out&&S.out.includes(0)?0.3:1;
 const sortHand=()=>S.hands[0].sort((a,b)=>a.s-b.s||RK.indexOf(a.r)-RK.indexOf(b.r));
 function takeCard(){if(!S.deck.length){const t=S.pile.pop();S.deck=S.pile;S.pile=[t];for(let i=S.deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[S.deck[i],S.deck[j]]=[S.deck[j],S.deck[i]];}
   if(S.deck.length)bubbleAt('center','Stapel neu gemischt');}return S.deck.pop()||null;}
@@ -192,7 +195,7 @@ function fanPos(pi,n,k){const B=$('board').getBoundingClientRect(),W=B.width,H=B
 function renderOpp(p){const el=$('seat'+p);el.className='fan'+(S.turn===p&&!S.over?' turn':'');const n=S.hands[p].length;
   while(el.children.length<n)el.appendChild(document.createElement('i'));while(el.children.length>n)el.lastChild.remove();
   for(let k=0;k<n;k++){const f=fanPos(p,n,k),c=el.children[k];c.style.left=f.x+'px';c.style.top=f.y+'px';c.style.transform=`rotate(${f.r}deg)`;}
-  const nm=$('n'+p);nm.textContent=`${NAMES[p]} · ${n}`;nm.classList.toggle('turn',S.turn===p&&!S.over);}
+  const nm=$('n'+p),pl=S.out.indexOf(p);nm.textContent=pl>=0?`${NAMES[p]} · ${pl+1}. Platz`:`${NAMES[p]} · ${n}`;nm.classList.toggle('turn',S.turn===p&&!S.over);}
 function handGeom(n){const W=$('myhand').clientWidth||360,M=56,cw=96,ch=141;const step=n>1?Math.min(cw*0.5,(W-cw-M)/(n-1)):0;
   const total=step*Math.max(0,n-1)+cw;return{cw,ch,step,left0:(W-total)/2,maxA:Math.min(24,n*2),n};}
 function cardPos(g,i){const t=g.n>1?i/(g.n-1)*2-1:0;return{x:g.left0+i*g.step,a:t*g.maxA/2,y:t*t*18};}
@@ -219,7 +222,7 @@ function bubbleAt(where,txt){const app=$('app').getBoundingClientRect(),B=$('boa
   else if(where===1){x=B.left+34;y=B.top+B.height*0.5-150;}
   else{x=B.right-34-bw;y=B.top+B.height*0.5-150;}
   x=Math.max(6,Math.min(app.width-bw-6,x-app.left));b.style.left=x+'px';b.style.top=(y-app.top)+'px';setTimeout(()=>b.remove(),1500);}
-async function fly(el,from,to,ms=300){el.classList.add('fly');document.body.appendChild(el);
+async function fly(el,from,to,ms=300){ms*=SPD();el.classList.add('fly');document.body.appendChild(el);
   const k=f=>({left:f.left+'px',top:f.top+'px',width:f.width+'px',height:f.height+'px'});Object.assign(el.style,k(from));
   try{await el.animate([k(from),k(to)],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished;}catch(_){}el.remove();}
 function seatRect(p){const B=$('board').getBoundingClientRect();
@@ -242,7 +245,9 @@ async function playCard(p,c,from,w){LACKS[p].delete(c.s);const g0=gen;const H=S.
   if(p===0&&H.length===1){mauPending=true;mauSaid=false;}
   if(p!==0&&H.length===1){if(CFG.level==='leicht'&&Math.random()<0.3){await sleep(900);if(g0!==gen)return;bubbleAt(p,'Mau vergessen! +1 Karte');await drawCards(p,1);}else bubbleAt(p,'Mau!');}
   render();
-  if(!H.length){S.over=true;S.winner=p;render();return end();}
+  if(!H.length){S.out.push(p);bubbleAt(p,`Mau Mau! ${S.out.length}. Platz`);
+    if(S.out.length>=3){S.out.push([0,1,2,3].find(q=>!S.out.includes(q)));S.over=true;render();return end();}
+    render();}
   if(c.r==='10'&&CFG.ten){S.dir=-S.dir;bubbleAt('center','Richtungswechsel');render();}
   let k=1;if(c.r==='A'){if(CFG.ac){S.skip=true;}else{k=2;await sleep(250);bubbleAt(nextP(p),'Setzt aus');}}
   S.turn=nextP(p,k);}
@@ -253,7 +258,7 @@ function askWish(){return new Promise(r=>{$('ovWish').classList.add('show');for(
 async function turnLoop(){const g0=gen;
   while(!S.over&&g0===gen){const p=S.turn;render();if(!mauPending)save();
     if(mauPending){await mauWindow();if(g0!==gen)return;}
-    if(p===0)await humanTurn();else{await sleep(mauDone?150:750);mauDone=false;if(g0!==gen)return;await botTurn(p);}
+    if(p===0)await humanTurn();else{await sleep((mauDone?150:750)*SPD());mauDone=false;if(g0!==gen)return;await botTurn(p);}
     await sleep(120);}}
 async function botTurn(p){
   if(S.skip){const a=S.hands[p].find(c=>c.r==='A');if(a)return playCard(p,a);S.skip=false;bubbleAt(p,'Setzt aus');await sleep(500);S.turn=nextP(p);return;}
@@ -315,24 +320,23 @@ HW.addEventListener('pointerup',endDrag);HW.addEventListener('pointercancel',end
 $('deck').onclick=()=>{if(!HUMAN_CB||S.turn!==0||drawnOnly)return;if(S.skip){msg('Leg ein Ass oder tippe auf „Aussetzen“.');return;}const cb=HUMAN_CB;HUMAN_CB=null;cb({draw:true});};
 $('bPass').onclick=()=>{if(!HUMAN_CB||!(drawnOnly||S.skip))return;const cb=HUMAN_CB;HUMAN_CB=null;cb({pass:true});};
 
-// Strafpunkte für Restkarten
-const PTS={'7':7,'8':8,'9':9,'10':10,'B':20,'D':3,'K':4,'A':11};
-const handPts=h=>h.reduce((a,c)=>a+PTS[c.r],0);
+// Punkte nach Platz: 1. = 3, 2. = 2, 3. = 1, 4. = 0
+const PL=[3,2,1,0];
 const NR=()=>+CFG.rounds||0;
-function end(){const w=S.winner,pts=[0,1,2,3].map(p=>p===w?0:handPts(S.hands[p]));pts.forEach((v,p)=>S.scores[p]+=v);
-  const last=NR()&&S.round>=NR();
-  $('endTitle').textContent=(w===0?'🎉 Du gewinnst':NAMES[w]+' gewinnt')+(NR()?` Runde ${S.round}/${NR()}`:` Runde ${S.round}`);
-  let pod='';
-  if(last){const ord=[0,1,2,3].sort((a,b)=>S.scores[a]-S.scores[b]);const nm=p=>p===0?'Du':NAMES[p];
+function end(){const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
+  const last=NR()&&S.round>=NR(),myPl=S.out.indexOf(0)+1;
+  $('endTitle').textContent=`Du bist ${myPl}. – Runde ${S.round}${NR()?'/'+NR():''}`;
+  let pod='';const nm=p=>p===0?'Du':NAMES[p];
+  if(last){const ord=[0,1,2,3].sort((a,b)=>S.scores[b]-S.scores[a]);
     pod=`<div class="pod"><div style="height:70px">🥈<b>${nm(ord[1])}</b></div><div style="height:96px;background:#9c7f1c">🥇<b>${nm(ord[0])}</b></div><div style="height:52px">🥉<b>${nm(ord[2])}</b></div></div>`;
     $('endTitle').textContent=ord[0]===0?'🏆 Du hast das Spiel gewonnen!':NAMES[ord[0]]+' hat das Spiel gewonnen';}
-  $('endText').textContent='Strafpunkte für Restkarten (wenig ist gut).';
-  $('endTbl').innerHTML=pod+'<table class="sct"><tr><th></th><th>Karten</th><th>Runde</th><th>Gesamt</th></tr>'+[0,1,2,3].map(p=>`<tr class="${p===0?'me':''}"><td>${NAMES[p]}</td><td>${S.hands[p].length}</td><td>${pts[p]}</td><td>${S.scores[p]}</td></tr>`).join('')+'</table>';
+  $('endText').textContent='Platz 1 = 3 Punkte, 2 = 2, 3 = 1, 4 = 0. Die meisten Punkte gewinnen.';
+  $('endTbl').innerHTML=pod+'<table class="sct"><tr><th></th><th>Platz</th><th>Runde</th><th>Gesamt</th></tr>'+[0,1,2,3].map(p=>`<tr class="${p===0?'me':''}"><td>${NAMES[p]}</td><td>${S.out.indexOf(p)+1}.</td><td>+${pts[p]}</td><td>${S.scores[p]}</td></tr>`).join('')+'</table>';
   $('bNext').style.display=last?'none':'';$('bAgain').style.display=last?'':'none';
   S.between=!last;if(last)clearSave();else save();
-  setTimeout(()=>$('ovEnd').classList.add('show'),600);}
+  setTimeout(()=>$('ovEnd').classList.add('show'),700*SPD());}
 function startRound(){gen++;for(const o of ['ovEnd','ovMenu'])$(o).classList.remove('show');mauPending=false;mauSaid=false;mauDone=false;drawnOnly=null;HUMAN_CB=null;
-  const d=newDeck();S.deck=d;S.pile=[];S.hands=[[],[],[],[]];S.pen=0;S.wish=null;S.over=false;S.dir=1;S.skip=false;S.between=false;
+  const d=newDeck();S.deck=d;S.pile=[];S.hands=[[],[],[],[]];S.pen=0;S.wish=null;S.over=false;S.dir=1;S.skip=false;S.between=false;S.out=[];
   S.turn=(S.first+S.round-1)%4;
   for(let k=0;k<5;k++)for(let p=0;p<4;p++)S.hands[p].push(S.deck.pop());
   S.pile.push(S.deck.pop());sortHand();LACKS=[new Set(),new Set(),new Set(),new Set()];
@@ -345,7 +349,7 @@ $('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mauPending)save();});
 // Start: ?resume=1 setzt das gespeicherte Spiel fort
 (function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('mm_save')||'null');}catch(_){}}
-  if(sv&&sv.S){S=sv.S;if(!S.scores){S.scores=[0,0,0,0];S.round=1;S.first=0;}LACKS=(sv.L||[[],[],[],[]]).map(a=>new Set(a));
+  if(sv&&sv.S){S=sv.S;if(!S.scores){S.scores=[0,0,0,0];S.round=1;S.first=0;}if(!S.out)S.out=[];LACKS=(sv.L||[[],[],[],[]]).map(a=>new Set(a));
     if(S.between){S.round++;startRound();}else{render();turnLoop();}}else start();})();
 addEventListener('resize',()=>{if(S)render();});
 </script></body></html>
