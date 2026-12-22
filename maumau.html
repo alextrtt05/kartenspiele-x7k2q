@@ -57,6 +57,11 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 .hc.new{box-shadow:0 0 0 3px #4fc3f7,-2px 0 4px #0003}
 #ghost{position:fixed;pointer-events:none;z-index:60;display:none}
 #ghost .hc{position:relative;bottom:auto;box-shadow:0 10px 24px #000b;transform:rotate(-4deg)}
+#coach{position:fixed;left:12px;right:12px;top:52px;z-index:40;background:#fffbe8;color:#1e3d2a;border:2px solid #ffd54a;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px #000a;display:none;max-width:500px;margin:0 auto}
+#coach.on{display:block}
+#coach .cb{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+#coach .cb .ib{font-size:14px;padding:7px 12px}
+#coach .cnext{background:#ffd54a;color:#1e3d2a;border-color:#c9a52c;font-weight:bold;box-shadow:0 3px 0 #9c7f1c}
 .fly{position:fixed;z-index:50;pointer-events:none;margin:0}
 .bubble{position:absolute;z-index:30;background:#fff;color:#1e3d2a;font-weight:bold;font-size:15px;border:2px solid #ffd54a;border-radius:14px;padding:5px 12px;white-space:nowrap;box-shadow:0 4px 12px #0008;animation:pop .25s cubic-bezier(.2,1.4,.5,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -103,6 +108,7 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
  <div id="handWrap"><div id="myhand"></div></div>
 </div>
 <div id="ghost"></div>
+<div id="coach"><div id="coachTxt"></div><div class="cb"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 
 <div class="ov" id="ovWish"><div class="box"><h2>Welche Farbe wünschst du dir?</h2>
  <div class="suits"><button data-s="0">♣</button><button data-s="1">♠</button><button data-s="2" class="red">♥</button><button data-s="3" class="red">♦</button></div></div></div>
@@ -232,11 +238,11 @@ function seatRect(p){const B=$('board').getBoundingClientRect();
   return{left:B.right-32,top:B.top+B.height*0.5-30,width:42,height:60};}
 
 // ---------- Speichern ----------
-function save(){try{if(S&&(!S.over||S.between))localStorage.setItem('mm_save',JSON.stringify({S,L:LACKS.map(x=>[...x])}));}catch(_){}}
+function save(){if(TUT)return;try{if(S&&(!S.over||S.between))localStorage.setItem('mm_save',JSON.stringify({S,L:LACKS.map(x=>[...x])}));}catch(_){}}
 function clearSave(){try{localStorage.removeItem('mm_save');}catch(_){}}
 function exitToMenu(){save();gen++;if(window.parent!==window)window.parent.postMessage({mm:'exit'},'*');else location.reload();}
 // ---------- Spielablauf ----------
-async function playCard(p,c,from,w){LACKS[p].delete(c.s);const g0=gen;const H=S.hands[p];H.splice(H.indexOf(c),1);
+async function playCard(p,c,from,w){if(TUT&&p===0)tutDone();LACKS[p].delete(c.s);const g0=gen;const H=S.hands[p];H.splice(H.indexOf(c),1);
   from=from||seatRect(p);render();
   await fly(cardEl(c),from,$('pile').getBoundingClientRect(),p===0?200:330);if(g0!==gen)return;
   S.pile.push(c);S.wish=null;render();
@@ -246,6 +252,7 @@ async function playCard(p,c,from,w){LACKS[p].delete(c.s);const g0=gen;const H=S.
   if(p!==0&&H.length===1){if(CFG.level==='leicht'&&Math.random()<0.3){await sleep(900);if(g0!==gen)return;bubbleAt(p,'Mau vergessen! +1 Karte');await drawCards(p,1);}else bubbleAt(p,'Mau!');}
   render();
   if(!H.length){S.out.push(p);bubbleAt(p,`Mau Mau! ${S.out.length}. Platz`);
+    if(TUT&&p===0){gen++;render();await sleep(900);tutShow();return;}
     if(S.out.length>=3){S.out.push([0,1,2,3].find(q=>!S.out.includes(q)));S.over=true;render();return end();}
     render();}
   if(c.r==='10'&&CFG.ten){S.dir=-S.dir;bubbleAt('center','Richtungswechsel');render();}
@@ -261,6 +268,7 @@ async function turnLoop(){const g0=gen;
     if(p===0)await humanTurn();else{await sleep((mauDone?150:750)*SPD());mauDone=false;if(g0!==gen)return;await botTurn(p);}
     await sleep(120);}}
 async function botTurn(p){
+  if(TUT&&!S.skip&&!S.pen){const a=TBOT.shift();const c=a&&S.hands[p].find(x=>x.s===a[0]&&x.r===a[1]);if(c)return playCard(p,c);}
   if(S.skip){const a=S.hands[p].find(c=>c.r==='A');if(a)return playCard(p,a);S.skip=false;bubbleAt(p,'Setzt aus');await sleep(500);S.turn=nextP(p);return;}
   const m=botChoose(p);
   if(m)return playCard(p,m.c,null,m.w);noteDraw(p);
@@ -268,7 +276,7 @@ async function botTurn(p){
   await drawCards(p,1);const d=S.hands[p][S.hands[p].length-1];
   if(d&&canPlay(d)&&CFG.dp){await sleep(450);return playCard(p,d,null,d.r==='B'?mmMostSuit(S.hands[p].filter(x=>x!==d)):null);}S.turn=nextP(p);}
 const waitHuman=()=>new Promise(r=>{HUMAN_CB=r;render();});
-async function humanTurn(){const g0=gen;drawnOnly=null;$('bPass').style.display='none';
+async function humanTurn(){const g0=gen;drawnOnly=null;$('bPass').style.display='none';if(TUT)tutShow();
   if(S.skip){if(!S.hands[0].some(c=>c.r==='A')){bubbleAt(0,'Du setzt aus');await sleep(900);S.skip=false;S.turn=nextP(0);return;}
     $('bPass').textContent='Aussetzen';$('bPass').style.display='';const a=await waitHuman();HUMAN_CB=null;$('bPass').style.display='none';$('bPass').textContent='Weiter';if(g0!==gen)return;
     if(a.card)return playCard(0,a.card,a.from);S.skip=false;S.turn=nextP(0);return;}
@@ -281,8 +289,8 @@ async function humanTurn(){const g0=gen;drawnOnly=null;$('bPass').style.display=
   drawnOnly=null;S.turn=nextP(0);}
 // Mau: kurzes Zeitfenster nach der vorletzten Karte
 let mauDone=false;
-async function mauWindow(){const g0=gen;render();const t0=performance.now();
-  while(!mauSaid&&performance.now()-t0<MAU_MS&&g0===gen)await sleep(30);
+async function mauWindow(){const g0=gen;render();const t0=performance.now();if(TUT)tutShow();
+  while(!mauSaid&&(TUT||performance.now()-t0<MAU_MS)&&g0===gen)await sleep(30);if(TUT)tutDone();
   mauPending=false;mauDone=true;render();if(g0!==gen)return;
   if(mauSaid)return;bubbleAt(0,'Mau vergessen! +1 Karte');await drawCards(0,1);await sleep(300);}
 function sayMau(){if(!mauPending||mauSaid)return;mauSaid=true;bubbleAt(0,'Mau!');}
@@ -290,6 +298,7 @@ $('bMau').onclick=sayMau;
 let lastTap=0;document.addEventListener('pointerdown',e=>{if(CFG.mau!=='dbl'||!mauPending)return;const t=performance.now();if(t-lastTap<350)sayMau();lastTap=t;});
 // Fehlermeldung, wenn eine Karte nicht gelegt werden darf
 function whyNot(c){if(!HUMAN_CB||S.turn!==0)return'Du bist nicht dran.';
+  if(TUT){const st=TS();if(st.need!=='play')return'Lies erst den Hinweis im Kasten.';if(c.s!==st.c[0]||c.r!==st.c[1])return'Nimm die Karte aus dem Hinweis.';return null;}
   if(S.skip&&c.r!=='A')return'Du setzt aus. Nur ein Ass wehrt das ab.';
   if(drawnOnly&&c!==drawnOnly)return'Du darfst jetzt nur die gezogene Karte legen.';
   if(S.pen&&c.r!=='7')return`Leg eine 7 oder zieh ${S.pen} Karten.`;
@@ -317,7 +326,7 @@ async function endDrag(e){if(!drag)return;const d=drag;drag=null;const g=$('ghos
   const home=d.el.getBoundingClientRect();g.style.display='none';renderHand();const back=handCard(d.card);
   await fly(back,gr,home,170);renderHand();}
 HW.addEventListener('pointerup',endDrag);HW.addEventListener('pointercancel',endDrag);
-$('deck').onclick=()=>{if(!HUMAN_CB||S.turn!==0||drawnOnly)return;if(S.skip){msg('Leg ein Ass oder tippe auf „Aussetzen“.');return;}const cb=HUMAN_CB;HUMAN_CB=null;cb({draw:true});};
+$('deck').onclick=()=>{if(TUT){msg('Im Tutorial legst du jetzt eine Karte.');return;}if(!HUMAN_CB||S.turn!==0||drawnOnly)return;if(S.skip){msg('Leg ein Ass oder tippe auf „Aussetzen“.');return;}const cb=HUMAN_CB;HUMAN_CB=null;cb({draw:true});};
 $('bPass').onclick=()=>{if(!HUMAN_CB||!(drawnOnly||S.skip))return;const cb=HUMAN_CB;HUMAN_CB=null;cb({pass:true});};
 
 // Punkte nach Platz: 1. = 3, 2. = 2, 3. = 1, 4. = 0
@@ -347,8 +356,34 @@ $('bAgain').onclick=start;$('bEndMenu').onclick=()=>{$('ovEnd').classList.remove
 $('bMenu').onclick=()=>$('ovMenu').classList.add('show');$('bClose').onclick=()=>$('ovMenu').classList.remove('show');
 $('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mauPending)save();});
+// ---------- Tutorial ----------
+const TUT=/tutorial=1/.test(location.search);let tStep=0;const TS=()=>TSTEPS[tStep];
+const ACT=()=>CFG.play==='tap'?'Tippe sie an.':'Zieh sie auf den Ablagestapel.';
+const MAUACT=()=>CFG.mau==='dbl'?'Tippe zweimal schnell auf den Bildschirm.':'Tippe auf den roten Knopf „Mau!“.';
+const TSTEPS=[
+ {need:'next',t:'Willkommen bei Mau Mau! Ziel: Als Erster alle Karten loswerden. Deine Karten liegen unten, die Bots West, Nord und Ost sitzen am Rand.'},
+ {need:'play',c:[2,'K'],t:()=>`Auf den Ablagestapel darf eine Karte mit gleicher <b>Farbe</b> oder gleichem <b>Wert</b>. Auf die ♥9 passt dein <b>♥K</b>. ${ACT()}`},
+ {need:'play',c:[2,'7'],t:()=>`Ost hat eine <b>7</b> gelegt: Eigentlich musst du jetzt 2 Karten ziehen. Aber mit einer eigenen 7 kannst du kontern, dann muss West 4 ziehen! Leg deine <b>♥7</b>.`},
+ {need:'play',c:[3,'A'],t:()=>`Ein <b>Ass</b> lässt den Nächsten aussetzen. Leg dein <b>♦A</b> auf die ♦10, dann ist West nicht dran.`},
+ {need:'play',c:[0,'9'],t:()=>`Leg die <b>♣9</b> auf den ♣K. Achtung: Danach hast du nur noch eine Karte!`},
+ {need:'mau',t:()=>`Jetzt schnell <b>Mau</b> sagen! ${MAUACT()} Im echten Spiel hast du nur kurz Zeit, sonst gibt es 1 Strafkarte.`},
+ {need:'play',c:[1,'B'],t:()=>`Der <b>Bube</b> passt auf alles (nur nicht auf einen Buben). Leg deinen <b>♠B</b> und wünsch dir eine Farbe.`},
+ {need:'end',t:'Mau Mau! Du bist fertig. Die anderen spielen weiter, bis drei fertig sind: Platz 1 bekommt 3 Punkte, dann 2, 1 und 0. Kannst du mal nicht legen, tippst du auf den Stapel und ziehst eine Karte. Viel Spaß!'}];
+const TBOT=[[2,'8'],[1,'8'],[1,'7'],[2,'10'],[3,'10'],[3,'K'],[0,'K'],[0,'D'],[0,'8'],[3,'8']];
+function tutShow(){const st=TS();$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
+  $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
+  $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');}
+function tutDone(){tStep=Math.min(tStep+1,TSTEPS.length-1);$('coach').classList.remove('on');}
+$('coachNext').onclick=()=>{if(TS().need==='end')return exitToMenu();tStep++;$('coach').classList.remove('on');turnLoop();};
+$('coachX').onclick=()=>exitToMenu();
+function tutStart(){Object.assign(CFG,{ac:false,ten:false,bb:false,dp:true,rounds:1});
+  const C=(s,r)=>({id:s*8+['7','8','9','10','B','D','K','A'].indexOf(r),s,r});
+  const hands=[[C(0,'9'),C(2,'K'),C(2,'7'),C(1,'B'),C(3,'A')],[C(2,'8'),C(0,'D'),C(1,'9'),C(1,'D'),C(1,'K')],[C(1,'8'),C(2,'10'),C(3,'K'),C(0,'8'),C(3,'9')],[C(1,'7'),C(3,'10'),C(0,'K'),C(3,'8'),C(2,'D')]];
+  const top=C(2,'9'),used=new Set([...hands.flat(),top].map(c=>c.id));
+  S={scores:[0,0,0,0],round:1,first:0,hands,pile:[top],deck:newDeck().filter(c=>!used.has(c.id)),turn:0,pen:0,wish:null,over:false,dir:1,skip:false,between:false,out:[]};
+  sortHand();LACKS=[new Set(),new Set(),new Set(),new Set()];gen++;render();tutShow();}
 // Start: ?resume=1 setzt das gespeicherte Spiel fort
-(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('mm_save')||'null');}catch(_){}}
+(function boot(){if(TUT)return tutStart();let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('mm_save')||'null');}catch(_){}}
   if(sv&&sv.S){S=sv.S;if(!S.scores){S.scores=[0,0,0,0];S.round=1;S.first=0;}if(!S.out)S.out=[];LACKS=(sv.L||[[],[],[],[]]).map(a=>new Set(a));
     if(S.between){S.round++;startRound();}else{render();turnLoop();}}else start();})();
 addEventListener('resize',()=>{if(S)render();});

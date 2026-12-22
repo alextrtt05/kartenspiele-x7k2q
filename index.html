@@ -284,6 +284,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  </div>
  <button class="ib big main" id="mmResume">Letztes Spiel fortsetzen</button>
  <button class="ib big" id="mmNew">Neues Spiel</button>
+ <button class="ib big" id="mmTut">Tutorial</button>
 </div>
 <div class="scr" id="scrMmRules"><div class="hdr"><button class="ib" id="mmRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
  <h3>Ablauf</h3><ul><li>32 Karten, du spielst gegen 3 Bots. Jeder bekommt 5 Karten, eine Karte liegt offen auf dem Ablagestapel.</li><li>Leg eine Karte mit gleicher Farbe oder gleichem Wert auf den Ablagestapel.</li><li>Kannst oder willst du nicht legen, tippe auf den Stapel und zieh eine Karte. Passt sie, darfst du sie gleich legen (abschaltbar in den Einstellungen), sonst ist der Nächste dran.</li></ul>
@@ -1461,6 +1462,7 @@ $('tMm').onclick=openMmMenu;$('mmHome').onclick=()=>showScr('scrHome');
 function mmOpenGame(resume){mmSave();const w=$('mmWrap');w.innerHTML=`<iframe src="maumau.html${resume?'?resume=1':''}" title="Mau Mau"></iframe>`;w.classList.add('on');}
 $('mmNew').onclick=()=>{try{localStorage.removeItem('mm_save');}catch(_){}mmOpenGame(false);};
 $('mmResume').onclick=()=>mmOpenGame(true);
+$('mmTut').onclick=()=>{mmSave();const w=$('mmWrap');w.innerHTML='<iframe src="maumau.html?tutorial=1" title="Mau Mau Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.mm==='exit'){$('mmWrap').classList.remove('on');$('mmWrap').innerHTML='';openMmMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
