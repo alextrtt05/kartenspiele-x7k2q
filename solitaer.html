@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Solitär</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app{position:relative;display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom)}
+.ib{background:#2e5e3e;color:#fff;border:1px solid #4a8a5a;border-radius:10px;padding:8px 12px;font:inherit;font-size:15px;box-shadow:0 3px 0 #10251a;transition:transform .09s,box-shadow .09s}
+.ib:active{transform:translateY(3px);box-shadow:0 0 0 #10251a}
+.ib:disabled{opacity:.35}
+#top{display:flex;align-items:center;gap:8px;padding:8px 4px}
+#info{flex:1;font-size:14px;color:#cfe}
+:root{--cw:50px;--ch:72px}
+#table{position:relative;flex:1;touch-action:none}
+.slot{position:absolute;width:var(--cw);height:var(--ch);border:1.5px dashed #4a8a5a;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#4a8a5a;font-size:22px}
+.card{position:absolute;width:var(--cw);height:var(--ch);border:1px solid #999;border-radius:6px;background:#fff;color:#111;box-shadow:0 1px 2px #0005;transition:left .18s ease,top .18s ease}
+.card.red{color:#c62828}
+.card .ci{position:absolute;left:3px;top:2px;line-height:1;font-weight:bold;font-size:17px;letter-spacing:-1px;white-space:nowrap}
+.card .ci span{font-size:15px;margin-left:1px}
+.card .cc{position:absolute;right:4px;bottom:3px;font-size:26px;line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#2c4f86,#2c4f86 4px,#3a62a3 4px,#3a62a3 8px);border-color:#cfd6e6}
+.card.gone{opacity:0}
+.card.drop{box-shadow:0 0 0 3px #ffd54a}
+.slot.drop{border-color:#ffd54a;color:#ffd54a}
+#ghost{position:fixed;pointer-events:none;z-index:60}
+#ghost .card{transition:none;box-shadow:0 8px 18px #000a}
+#msg{position:absolute;left:10px;right:10px;bottom:8px;text-align:center;color:#ffd54a;font-size:14px;pointer-events:none}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+.ov.show{display:flex}
+.box{background:#16271d;border:1px solid #4a8a5a;border-radius:14px;padding:18px;width:100%;max-width:380px}
+.box h2{margin:0 0 12px;color:#ffd54a;font-size:22px}
+.box p,.box li{margin:6px 0;font-size:14px;line-height:1.45;color:#dfe}
+.box ul{padding-left:18px;margin:6px 0}
+.big{width:100%;margin-top:10px;font-size:17px;padding:12px}
+.big.main{background:#ffd54a;color:#1e3d2a;border-color:#ffd54a;font-weight:bold;box-shadow:0 4px 0 #9c7f1c}
+.seg{display:flex;background:#0e1b14;border:1px solid #2e5e3e;border-radius:12px;padding:3px;margin:6px 0 4px}
+.seg button{flex:1;background:none;border:0;color:#cfe;font:inherit;font-size:15px;padding:9px;border-radius:9px}
+.seg button.on{background:#ffd54a;color:#1e3d2a;font-weight:bold}
+</style></head><body>
+<div id="app">
+ <div id="top"><button class="ib" id="bMenu">☰</button><div id="info"></div><button class="ib" id="bUndo">Zurück</button></div>
+ <div id="table"><div id="msg"></div></div>
+</div>
+<div id="ghost"></div>
+
+<div class="ov" id="ovWin"><div class="box"><h2 style="text-align:center">🎉 Geschafft!</h2><p id="winTxt" style="text-align:center"></p>
+ <button class="ib big main" id="bAgain">Neues Spiel</button><button class="ib big" id="bWinMenu">Zum Solitär-Menü</button></div></div>
+<div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2>
+ <p>Das Spiel wird gespeichert und kann im Solitär-Menü fortgesetzt werden.</p><button class="ib big main" id="bClose">Weiterspielen</button><button class="ib big" id="bQuit">Zum Solitär-Menü</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SU=['♣','♠','♥','♦'],RN=['A','2','3','4','5','6','7','8','9','10','B','D','K'];
+let CFG={level:'leicht'};try{Object.assign(CFG,JSON.parse(localStorage.getItem('sol_set')||'{}'));}catch(_){}
+const saveCfg=()=>{try{localStorage.setItem('sol_set',JSON.stringify(CFG));}catch(_){}};
+const DRAW=()=>CFG.level==='leicht'?1:3,UNDO=()=>CFG.level!=='schwer';
+const LVTXT={leicht:'1 Karte aufdecken, Zurück erlaubt.',mittel:'3 Karten aufdecken, Zurück erlaubt.',schwer:'3 Karten aufdecken, kein Zurück.'};
+let G=null,HIST=[],drag=null,moves=0;
+const red=c=>c.s>=2;
+
+// ---------- Spielstand ----------
+// G.stock, G.waste: Karten; G.found[4]: Stapel; G.tab[7]: Stapel mit {c, up}
+function deal(){const d=[];let id=0;for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({id:id++,s,r,up:false});
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}
+  const tab=[[],[],[],[],[],[],[]];for(let i=0;i<7;i++)for(let j=i;j<7;j++){const c=d.pop();tab[j].push(c);}tab.forEach(t=>t[t.length-1].up=true);
+  G={stock:d,waste:[],found:[[],[],[],[]],tab,drawn:0};HIST=[];moves=0;}
+const snap=()=>JSON.stringify(G);
+function push(){HIST.push(snap());if(HIST.length>200)HIST.shift();}
+function save(){try{if(G&&!won())localStorage.setItem('sol_save',JSON.stringify({G,H:HIST.slice(-60),moves}));}catch(_){}}
+function clearSave(){try{localStorage.removeItem('sol_save');}catch(_){}}
+function exitToMenu(){save();if(window.parent!==window)window.parent.postMessage({sol:'exit'},'*');else location.reload();}
+const last=a=>a[a.length-1];
+function canFound(c,f){const t=last(f);return t?t.s===c.s&&c.r===t.r+1:c.r===0;}
+function canTab(c,t){const x=last(t);return x?x.up&&red(x)!==red(c)&&c.r===x.r-1:c.r===12;}
+function flipTops(){for(const t of G.tab){const x=last(t);if(x&&!x.up)x.up=true;}}
+const won=()=>G.found.every(f=>f.length===13);
+
+// ---------- Anzeige ----------
+let L={};
+function layout(){const W=$('table').clientWidth,cw=Math.min(54,Math.floor((W-6*5)/7)),ch=Math.round(cw*1.44),gap=(W-7*cw)/6;
+  document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--ch',ch+'px');
+  const x=i=>Math.round(i*(cw+gap));L={cw,ch,x,top:6,tabY:ch+22,H:$('table').clientHeight};}
+function cardEl(c){const d=document.createElement('div');d.dataset.id=c.id;
+  if(!c.up){d.className='card back';return d;}d.className='card'+(red(c)?' red':'');
+  d.innerHTML=`<div class="ci">${RN[c.r]}<span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
+function render(){layout();const T=$('table');[...T.querySelectorAll('.card,.slot')].forEach(e=>e.remove());
+  const add=(el,x,y,z)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.zIndex=z;T.appendChild(el);return el;};
+  // Stapel und Ablage
+  const st=document.createElement('div');st.className='slot';st.id='stockSlot';st.textContent=G.stock.length?'':'↻';add(st,L.x(0),L.top,0);
+  if(G.stock.length){const b=cardEl({up:false});b.id='stockCard';add(b,L.x(0),L.top,1);}
+  const ws=G.waste,show=Math.min(DRAW(),G.drawn||1,ws.length);
+  ws.forEach((c,i)=>{const k=i-(ws.length-show);const e=cardEl(c);e.dataset.src='w';add(e,L.x(1)+Math.max(0,k)*Math.round(L.cw*0.32),L.top,10+i);});
+  for(let f=0;f<4;f++){const s=document.createElement('div');s.className='slot';s.dataset.f=f;s.textContent='A';add(s,L.x(3+f),L.top,0);
+    G.found[f].forEach((c,i)=>{const e=cardEl(c);e.dataset.src='f'+f;e.dataset.f=f;add(e,L.x(3+f),L.top,10+i);});}
+  // Tableau: Abstände passen sich der Höhe an
+  for(let t=0;t<7;t++){const col=G.tab[t];const s=document.createElement('div');s.className='slot';s.dataset.t=t;add(s,L.x(t),L.tabY,0);
+    const nd=col.filter(c=>!c.up).length,nu=col.length-nd,avail=L.H-L.tabY-L.ch-30;
+    let du=Math.round(L.ch*0.3),dd=Math.round(L.ch*0.1);if(nu>1&&dd*nd+du*(nu-1)>avail)du=Math.max(12,(avail-dd*nd)/(nu-1));
+    let y=L.tabY;col.forEach((c,i)=>{const e=cardEl(c);e.dataset.src='t'+t;e.dataset.t=t;e.dataset.i=i;add(e,L.x(t),y,10+i);y+=c.up?du:dd;});}
+  $('bUndo').style.display=UNDO()?'':'none';$('bUndo').disabled=!HIST.length;
+  $('info').textContent=`Züge: ${moves}`;save();}
+// Animation: jede Karte gleitet von ihrer alten an die neue Stelle
+function capture(){const m=new Map();for(const e of $('table').querySelectorAll('.card[data-id]'))m.set(e.dataset.id,e.getBoundingClientRect());
+  const st=$('stockSlot');if(st)m.set('stock',st.getBoundingClientRect());return m;}
+function flip(before){for(const e of $('table').querySelectorAll('.card[data-id]')){const o=before.get(e.dataset.id)||before.get('stock');if(!o)continue;
+    const n=e.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if(!dx&&!dy)continue;
+    const z=e.style.zIndex;e.style.zIndex=200+(+z||0);e.style.transition='none';
+    e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:240,easing:'ease-out'}).finished.then(()=>{e.style.zIndex=z;e.style.transition='';}).catch(()=>{});}}
+let msgT=0;const msg=t=>{$('msg').textContent=t||'';clearTimeout(msgT);if(t)msgT=setTimeout(()=>$('msg').textContent='',2200);};
+
+// ---------- Stapel ----------
+function drawStock(){const bf=capture();push();if(!G.stock.length){if(!G.waste.length){HIST.pop();return;}G.stock=G.waste.reverse().map(c=>({...c,up:false}));G.waste=[];G.drawn=0;}
+  else{const n=Math.min(DRAW(),G.stock.length);for(let i=0;i<n;i++){const c=G.stock.pop();c.up=true;G.waste.push(c);}G.drawn=n;}
+  moves++;render();flip(bf);}
+
+// ---------- Ziehen und Ablegen ----------
+const T=$('table');
+function pickAt(el){const src=el.dataset.src;if(!src)return null;
+  if(src==='w')return el.dataset.id==last(G.waste).id?{from:'w',cards:[last(G.waste)]}:null;
+  if(src[0]==='f'){const f=G.found[+src[1]];return el.dataset.id==last(f).id?{from:src,cards:[last(f)]}:null;}
+  const t=G.tab[+src[1]],i=+el.dataset.i;if(!t[i].up)return null;return{from:src,cards:t.slice(i)};}
+// Ziel nach Bereich: oben = Ablagen (passende wird gesucht), sonst die Spalte, die am nächsten liegt
+function targetAt(x,y,pk){const R=$('table').getBoundingClientRect(),lx=x-R.left,ly=y-R.top;if(lx<-20||lx>R.width+20||ly<-20)return null;
+  const col=Math.max(0,Math.min(6,Math.round((lx-L.cw/2)/(L.x(1)))));
+  if(ly<L.tabY-6){if(col<3)return null;let f=col-3;
+    if(pk&&pk.cards.length===1){const c=pk.cards[0];const ok=[0,1,2,3].find(i=>canFound(c,G.found[i]));if(ok!=null)f=ok;}
+    return{kind:'f',i:f,el:hlEl('f',f)};}
+  return{kind:'t',i:col,el:hlEl('t',col)};}
+function hlEl(k,i){const els=[...$('table').querySelectorAll(`[data-${k}="${i}"]`)];return els[els.length-1];}
+function srcArr(from){return from==='w'?G.waste:from[0]==='f'?G.found[+from[1]]:G.tab[+from[1]];}
+function tryMove(pk,tg){if(!tg)return false;const c=pk.cards[0];
+  if(tg.kind==='f'){if(pk.cards.length!==1){msg('Auf die Ablage nur einzelne Karten.');return false;}if(!canFound(c,G.found[tg.i])){msg(c.r===0?'':'Ablage: gleiche Farbe, aufsteigend ab Ass.');return false;}}
+  else{if(pk.from==='t'+tg.i)return false;if(!canTab(c,G.tab[tg.i])){msg(G.tab[tg.i].length?'Absteigend und abwechselnd rot/schwarz anlegen.':'Auf ein leeres Feld darf nur ein König.');return false;}}
+  const bf=capture();if(pk.ghost)pk.ghost.forEach((r,i)=>bf.set(String(pk.cards[i].id),r));
+  push();const a=srcArr(pk.from);a.splice(a.length-pk.cards.length,pk.cards.length);
+  (tg.kind==='f'?G.found[tg.i]:G.tab[tg.i]).push(...pk.cards);flipTops();moves++;render();flip(bf);
+  if(won()){clearSave();}if(won())setTimeout(()=>{$('winTxt').textContent=`In ${moves} Zügen gelöst.`;$('ovWin').classList.add('show');},400);return true;}
+T.addEventListener('pointerdown',e=>{if(!G)return;
+  if(e.target.closest('#stockSlot,#stockCard')){drawStock();return;}
+  const el=e.target.closest('.card');if(!el)return;const pk=pickAt(el);if(!pk)return;e.preventDefault();
+  const r=el.getBoundingClientRect();drag={pk,ox:e.clientX-r.left,oy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,moved:false};
+  try{T.setPointerCapture(e.pointerId);}catch(_){}});
+T.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.moved=true;
+    const g=$('ghost');g.innerHTML='';const du=Math.round(L.ch*0.3);
+    drag.pk.cards.forEach((c,i)=>{const ce=cardEl(c);ce.style.left='0px';ce.style.top=i*du+'px';g.appendChild(ce);
+      const orig=T.querySelector(`.card[data-id="${c.id}"]`);if(orig)orig.classList.add('gone');});}
+  const g=$('ghost');g.style.left=(e.clientX-drag.ox)+'px';g.style.top=(e.clientY-drag.oy)+'px';
+  document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));const tg=targetAt(e.clientX,e.clientY,drag.pk);if(tg&&tg.el)tg.el.classList.add('drop');},{passive:false});
+function autoMove(pk){const c=pk.cards[0];
+  if(pk.cards.length===1&&pk.from[0]!=='f'){for(let f=0;f<4;f++)if(canFound(c,G.found[f]))return tryMove(pk,{kind:'f',i:f});}
+  const order=[0,1,2,3,4,5,6].filter(t=>'t'+t!==pk.from);
+  for(const t of order)if(G.tab[t].length&&canTab(c,G.tab[t]))return tryMove(pk,{kind:'t',i:t});
+  if(!(pk.from[0]==='t'&&G.tab[+pk.from[1]][0]===c))for(const t of order)if(!G.tab[t].length&&canTab(c,G.tab[t]))return tryMove(pk,{kind:'t',i:t});
+  msg('Diese Karte passt gerade nirgends.');return false;}
+function endDrag(e){if(!drag)return;const d=drag;drag=null;document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));
+  const gs=[...$('ghost').children].map(x=>x.getBoundingClientRect());$('ghost').innerHTML='';
+  if(!d.moved){render();autoMove(d.pk);return;}
+  d.pk.ghost=gs;if(!tryMove(d.pk,targetAt(e.clientX,e.clientY,d.pk))){const bf=capture();gs.forEach((r,i)=>bf.set(String(d.pk.cards[i].id),r));render();flip(bf);}}
+T.addEventListener('pointerup',endDrag);T.addEventListener('pointercancel',endDrag);
+
+$('bUndo').onclick=()=>{if(!HIST.length||!UNDO())return;const bf=capture();G=JSON.parse(HIST.pop());moves++;render();flip(bf);};
+function start(){$('ovWin').classList.remove('show');$('ovMenu').classList.remove('show');deal();render();}
+$('bAgain').onclick=start;$('bWinMenu').onclick=()=>{$('ovWin').classList.remove('show');exitToMenu();};
+$('bMenu').onclick=()=>$('ovMenu').classList.add('show');$('bClose').onclick=()=>$('ovMenu').classList.remove('show');
+$('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+addEventListener('resize',()=>{if(G)render();});
+(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('sol_save')||'null');}catch(_){}}
+  if(sv&&sv.G){G=sv.G;HIST=sv.H||[];moves=sv.moves||0;render();}else start();})();
+</script></body></html>

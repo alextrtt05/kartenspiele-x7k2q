@@ -141,9 +141,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .rules h3{margin:14px 0 4px;font-size:15px;color:#ffd54a}.rules p{margin:4px 0}.rules ul,.rules ol{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
 #ovAdv,#ovSkAdv{z-index:92}
 #scrSkRules{z-index:93}
-#skWrap,#patWrap,#mmWrap,#prWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
-#skWrap.on,#patWrap.on,#mmWrap.on,#prWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe,#prWrap iframe{width:100%;height:100%;border:0;display:block}
-#ovPatAdv,#ovMmAdv,#ovPrAdv{z-index:92}#scrPatRules,#scrMmRules,#scrPrRules{z-index:93}
+#skWrap,#patWrap,#mmWrap,#prWrap,#solWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
+#skWrap.on,#patWrap.on,#mmWrap.on,#prWrap.on,#solWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe,#prWrap iframe,#solWrap iframe{width:100%;height:100%;border:0;display:block}
+#ovPatAdv,#ovMmAdv,#ovPrAdv{z-index:92}#scrPatRules,#scrMmRules,#scrPrRules,#scrSolRules{z-index:93}
 .patstats{text-align:center;color:#9bb;font-size:14px;margin:4px 0 2px}
 .optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;font-size:15px}
 .sw{width:52px;height:30px;border-radius:15px;background:#0f2016;border:1px solid #4a8a5a;position:relative;padding:0;flex-shrink:0;transition:background .2s}
@@ -199,6 +199,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
  <button class="tile" id="tMm"><span class="ico">🂷</span><span><b>Mau Mau</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tPr"><span class="ico">🂾</span><span><b>Präsident</b><br><small>gegen 3 Bots</small></span></button>
+ <button class="tile" id="tSol"><span class="ico">🃁</span><span><b>Solitär</b><br><small>allein, klassisch (Klondike)</small></span></button>
  <button class="tile" id="tPat"><span class="ico">🂱</span><span><b>Patience</b><br><small>allein, alle Karten auf 2 Haufen</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
@@ -337,6 +338,25 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optrow"><span>Revolution<br><small style="color:#9bb">Vierling dreht die Rangfolge um</small></span><button class="sw" id="prRev" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="prAdvClose">Fertig</button></div></div></div>
 <div id="prWrap"></div>
+<div class="scr" id="scrSol"><div class="hdr"><button class="ib" id="solHome">‹</button><h1>Solitär</h1><button class="ib qbtn" id="solRulesBtn" aria-label="Regeln">?</button></div>
+ <div class="panel">
+  <div style="font-size:15px;margin-top:6px">Schwierigkeitsgrad</div>
+  <div class="lvl" id="solLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="solLvlTrk"><div class="bar"></div><div class="fill" id="solLvlFill"></div>
+   <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="solLvlThumb"></div></div>
+   <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
+  <p id="solLvTxt" style="font-size:13px;color:#9bb;margin:6px 0 0"></p>
+ </div>
+ <button class="ib big main" id="solResume">Letztes Spiel fortsetzen</button>
+ <button class="ib big" id="solNew">Neues Spiel</button>
+</div>
+<div class="scr" id="scrSolRules"><div class="hdr"><button class="ib" id="solRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
+ <h3>Ziel</h3><ul><li>Alle 52 Karten nach Farbe von Ass bis König auf die 4 Ablagen oben rechts legen.</li></ul>
+ <h3>Stapel</h3><ul><li>Auf den 7 Stapeln legst du absteigend und abwechselnd rot und schwarz an, z. B. schwarze 9 auf rote 10.</li><li>Mehrere offene Karten kannst du zusammen verschieben. Auf ein leeres Feld darf nur ein König.</li><li>Verdeckte Karten werden automatisch aufgedeckt, sobald sie frei liegen.</li></ul>
+ <h3>Nachziehstapel</h3><ul><li>Tippe auf den Stapel oben links, um Karten aufzudecken. Ist er leer, tippst du auf ↻ und er wird wieder umgedreht, beliebig oft.</li></ul>
+ <h3>Bedienung</h3><ul><li>Karten ziehen: einfach grob in die richtige Spalte oder oben rechts auf die Ablagen ziehen.</li><li>Karte antippen: Sie wandert automatisch an den besten Platz.</li></ul>
+ <h3>Schwierigkeit</h3><ul><li>Leicht: 1 Karte aufdecken, mit Zurück.</li><li>Mittel: 3 Karten aufdecken, mit Zurück.</li><li>Schwer: 3 Karten aufdecken, ohne Zurück.</li></ul>
+</div></div>
+<div id="solWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Ziel</h3><p>Als Erster alle Karten loswerden. Wer am Ende über alle Runden die wenigsten Punkte hat, gewinnt.</p>
 <h3>Karten</h3><p>2 Kartenspiele mit 6 Jokern (110 Karten). Jeder bekommt 12 Karten, der Startspieler 13. Er zieht in seinem ersten Zug nicht.</p>
@@ -1408,7 +1428,7 @@ function hasSave(){try{return!!localStorage.getItem('romme_save');}catch(_){retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('pagehide',saveGame);
 // ---------- Bildschirme ----------
-function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr'])$(s).classList.toggle('on',s===id);}
+function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr','scrSol'])$(s).classList.toggle('on',s===id);}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
@@ -1528,6 +1548,31 @@ function prOpenGame(resume){prSave();const w=$('prWrap');w.innerHTML=`<iframe sr
 $('prNew').onclick=()=>{try{localStorage.removeItem('pr_save');}catch(_){}prOpenGame(false);};
 $('prResume').onclick=()=>prOpenGame(true);
 window.addEventListener('message',e=>{if(e.data&&e.data.pr==='exit'){$('prWrap').classList.remove('on');$('prWrap').innerHTML='';openPrMenu();}});
+// ================= Solitär: Menü und Spiel im eigenen Rahmen =================
+let SOLC={level:'leicht'};try{Object.assign(SOLC,JSON.parse(localStorage.getItem('sol_set')||'{}'));}catch(_){}
+const solSave=()=>{try{localStorage.setItem('sol_set',JSON.stringify(SOLC));}catch(_){}};
+const solHasSave=()=>{try{return!!localStorage.getItem('sol_save');}catch(_){return false;}};
+const SOLTXT={leicht:'1 Karte aufdecken, mit Zurück.',mittel:'3 Karten aufdecken, mit Zurück.',schwer:'3 Karten aufdecken, ohne Zurück.'};
+let solPos=LV.indexOf(SOLC.level),solAnim=0;if(solPos<0)solPos=0;
+function solDrawLv(){const x=Math.max(0,Math.min(2,solPos)),col=lvlColor(x),pc=x*50+'%';$('solLvlFill').style.width=pc;$('solLvlFill').style.background=col;
+  $('solLvlThumb').style.left=pc;$('solLvlThumb').style.background=col;const n=Math.round(x);
+  document.querySelectorAll('#solLvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===n);s.style.color=i===n?col:'';});$('solLvTxt').textContent=SOLTXT[LV[n]];}
+function solAnimTo(to){cancelAnimationFrame(solAnim);const from=solPos,t0=performance.now(),D=200+Math.abs(to-from)*120;
+  const f=t=>{const k=Math.min(1,(t-t0)/D);solPos=from+(to-from)*(1-Math.pow(1-k,3));solDrawLv();if(k<1)solAnim=requestAnimationFrame(f);};solAnim=requestAnimationFrame(f);}
+function solSetLv(i){SOLC.level=LV[i];solSave();solAnimTo(i);}
+{const trk=$('solLvlTrk'),root=$('solLvl');const at=e=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-r.left)/r.width*2));};
+  root.addEventListener('pointerdown',e=>{if(e.target.dataset.v!=null)return;cancelAnimationFrame(solAnim);root.setPointerCapture(e.pointerId);root.classList.add('drag');solPos=at(e);solDrawLv();
+    const mv=ev=>{solPos=at(ev);solDrawLv();};const up=()=>{root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',up);root.classList.remove('drag');solSetLv(Math.round(solPos));};
+    root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);});
+  document.querySelectorAll('#solLvl .marks span').forEach(s=>s.addEventListener('click',()=>solSetLv(+s.dataset.v)));}
+solDrawLv();
+$('solRulesBtn').onclick=()=>{$('scrSolRules').classList.add('on');$('scrSolRules').scrollTop=0;};$('solRulesClose').onclick=()=>$('scrSolRules').classList.remove('on');
+function openSolMenu(){$('solResume').disabled=!solHasSave();showScr('scrSol');}
+$('tSol').onclick=openSolMenu;$('solHome').onclick=()=>showScr('scrHome');
+function solOpenGame(resume){solSave();const w=$('solWrap');w.innerHTML=`<iframe src="solitaer.html${resume?'?resume=1':''}" title="Solitär"></iframe>`;w.classList.add('on');}
+$('solNew').onclick=()=>{try{localStorage.removeItem('sol_save');}catch(_){}solOpenGame(false);};
+$('solResume').onclick=()=>solOpenGame(true);
+window.addEventListener('message',e=>{if(e.data&&e.data.sol==='exit'){$('solWrap').classList.remove('on');$('solWrap').innerHTML='';openSolMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
 $('bLang').onclick=()=>toast('Weitere Sprachen kommen bald.');
