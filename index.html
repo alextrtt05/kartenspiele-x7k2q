@@ -198,7 +198,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
  <button class="tile" id="tMm"><span class="ico">🂷</span><span><b>Mau Mau</b><br><small>gegen 3 Bots</small></span></button>
- <button class="tile" id="tPr"><span class="ico">👑</span><span><b>Präsident</b><br><small>gegen 3 Bots</small></span></button>
+ <button class="tile" id="tPr"><span class="ico">🂾</span><span><b>Präsident</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tPat"><span class="ico">🂱</span><span><b>Patience</b><br><small>allein, alle Karten auf 2 Haufen</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
@@ -321,6 +321,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <h3>Ablauf</h3><ul><li>54 Karten (mit 2 Jokern), du gegen 3 Bots. Alle Karten werden verteilt.</li><li>Rangfolge: 3 niedrigste … K, A, 2, Joker höchste. Die Farbe ist egal.</li><li>Wer eröffnet, legt eine Karte oder mehrere gleiche (Paar, Drilling …). Die anderen legen gleich viele Karten mit höherem Wert oder passen.</li><li>Wer gepasst hat, ist bis zum Ende des Stichs raus. Passen alle, eröffnet, wer zuletzt gelegt hat.</li></ul>
  <h3>Joker und 2</h3><ul><li>Ein Joker ersetzt in einer Kombination jeden Wert (7 + Joker = Paar 7er). Allein ist er die höchste Karte.</li><li>Eine 2 oder ein einzelner Joker räumt den Stich sofort ab, du eröffnest neu.</li></ul>
  <h3>Reihen (in den Einstellungen)</h3><ul><li>Ab 3 Karten in Folge in einer Farbe, z. B. ♥5-♥6-♥7, ohne 2. Joker füllen Lücken.</li><li>Auf eine Reihe passt nur eine gleich lange, höhere Reihe.</li></ul>
+ <h3>Revolution (in den Einstellungen)</h3><ul><li>Wer einen Vierling legt (Joker zählt mit), dreht die Rangfolge um: Die 3 ist dann am stärksten, die 2 am schwächsten, der Joker bleibt oben. Ein weiterer Vierling dreht zurück. Gilt bis zum Rundenende.</li></ul>
  <h3>Ränge, Tausch, Punkte</h3><ul><li>Wer zuerst fertig ist, wird Präsident (3 Punkte), dann Vizepräsident (2), Vize-Arschloch (1), Arschloch (0).</li><li>Ab Runde 2: Das Arschloch gibt dem Präsidenten seine 2 besten Karten und bekommt 2 beliebige zurück. Vize-Arschloch und Vize tauschen 1 Karte. Das Arschloch eröffnet.</li><li>In Runde 1 fängt an, wer die ♣3 hat. Nach der letzten Runde gewinnt, wer die meisten Punkte hat.</li></ul>
 </div></div>
 <div class="ov" id="ovPrAdv"><div class="box"><h2>Erweiterte Einstellungen</h2>
@@ -333,6 +334,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optl">Passen per</div>
  <div class="seg" id="prPassSeg"><div class="knob"></div><button data-v="btn">Knopf</button><button data-v="dbl">Doppeltipp</button></div>
  <div class="optrow"><span>Reihen erlaubt<br><small style="color:#9bb">ab 3 Karten in Folge in einer Farbe</small></span><button class="sw" id="prRuns" role="switch"><i></i></button></div>
+ <div class="optrow"><span>Revolution<br><small style="color:#9bb">Vierling dreht die Rangfolge um</small></span><button class="sw" id="prRev" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="prAdvClose">Fertig</button></div></div></div>
 <div id="prWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
@@ -1495,7 +1497,7 @@ $('mmResume').onclick=()=>mmOpenGame(true);
 $('mmTut').onclick=()=>{mmSave();const w=$('mmWrap');w.innerHTML='<iframe src="maumau.html?tutorial=1" title="Mau Mau Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.mm==='exit'){$('mmWrap').classList.remove('on');$('mmWrap').innerHTML='';openMmMenu();}});
 // ================= Präsident: Menü und Spiel im eigenen Rahmen =================
-let PRC={level:'mittel',rounds:5,input:'drag',runs:false,pass:'btn',give:'tap'};try{Object.assign(PRC,JSON.parse(localStorage.getItem('pr_set')||'{}'));}catch(_){}
+let PRC={level:'mittel',rounds:5,input:'drag',runs:false,pass:'btn',give:'tap',rev:false};try{Object.assign(PRC,JSON.parse(localStorage.getItem('pr_set')||'{}'));}catch(_){}
 const prSave=()=>{try{localStorage.setItem('pr_set',JSON.stringify(PRC));}catch(_){}};
 const prHasSave=()=>{try{return!!localStorage.getItem('pr_save');}catch(_){return false;}};
 let prPos=LV.indexOf(PRC.level),prAnim=0;if(prPos<0)prPos=1;
@@ -1514,10 +1516,10 @@ prDrawLv();
 const PRSEG=[['prInSeg','input'],['prGiveSeg','give'],['prPassSeg','pass']];
 function prDrawAdv(){for(const [id,k] of PRSEG){const sg=$(id),bs=[...sg.querySelectorAll('button')];sg.classList.toggle('r',bs[1].dataset.v===PRC[k]);bs.forEach(b=>b.classList.toggle('on',b.dataset.v===PRC[k]));}
   const n=+PRC.rounds;$('prRVal').textContent=n?n:'∞';$('prRSub').textContent=n?(n===1?'Runde':'Runden'):'unendlich';$('prRMinus').disabled=n<=0;$('prRPlus').disabled=n>=20;
-  $('prRuns').classList.toggle('on',!!PRC.runs);}
+  $('prRuns').classList.toggle('on',!!PRC.runs);$('prRev').classList.toggle('on',!!PRC.rev);}
 for(const [id,k] of PRSEG)$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{PRC[k]=b.dataset.v;prSave();prDrawAdv();});
 $('prRMinus').onclick=()=>{PRC.rounds=Math.max(0,+PRC.rounds-1);prSave();prDrawAdv();};$('prRPlus').onclick=()=>{PRC.rounds=Math.min(20,+PRC.rounds+1);prSave();prDrawAdv();};
-$('prRuns').onclick=()=>{PRC.runs=!PRC.runs;prSave();prDrawAdv();};
+$('prRuns').onclick=()=>{PRC.runs=!PRC.runs;prSave();prDrawAdv();};$('prRev').onclick=()=>{PRC.rev=!PRC.rev;prSave();prDrawAdv();};
 $('prAdvBtn').onclick=()=>{prDrawAdv();$('ovPrAdv').classList.add('on');};$('prAdvClose').onclick=()=>$('ovPrAdv').classList.remove('on');
 $('prRulesBtn').onclick=()=>{$('scrPrRules').classList.add('on');$('scrPrRules').scrollTop=0;};$('prRulesClose').onclick=()=>$('scrPrRules').classList.remove('on');
 function openPrMenu(){$('prResume').disabled=!prHasSave();showScr('scrPr');}
