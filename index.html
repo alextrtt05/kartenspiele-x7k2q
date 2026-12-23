@@ -112,6 +112,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .tile b{font-size:20px}.tile small{color:#9bb;font-size:13px}
 .tile .ico{font-size:34px}
 .tile.soon{opacity:.45}
+.tile{position:relative}
+.fav{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#9bb;line-height:1;cursor:pointer}
+.fav.on{color:#ffd54a}
+.fav.pop{animation:favpop .3s cubic-bezier(.2,1.6,.5,1)}
+@keyframes favpop{0%{transform:translateY(-50%) scale(.6)}100%{transform:translateY(-50%) scale(1)}}
 .panel{width:100%;max-width:420px}
 .panel .rowx{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:10px;font-size:15px}
 .panel .rowx small{color:#9bb}
@@ -1573,6 +1578,19 @@ function solOpenGame(resume){solSave();const w=$('solWrap');w.innerHTML=`<iframe
 $('solNew').onclick=()=>{try{localStorage.removeItem('sol_save');}catch(_){}solOpenGame(false);};
 $('solResume').onclick=()=>solOpenGame(true);
 window.addEventListener('message',e=>{if(e.data&&e.data.sol==='exit'){$('solWrap').classList.remove('on');$('solWrap').innerHTML='';openSolMenu();}});
+// ================= Favoriten: Stern rechts auf jeder Kachel, Favoriten stehen oben =================
+let FAVS=[];try{FAVS=JSON.parse(localStorage.getItem('favs')||'[]');}catch(_){}
+const TILE_ORDER=['tRomme','tSk','tMm','tPr','tSol','tPat'];
+function sortTiles(anim){const box=$('tRomme').parentNode,soon=box.querySelector('.tile.soon');const before=new Map(TILE_ORDER.map(id=>[id,$(id).getBoundingClientRect()]));
+  const order=TILE_ORDER.filter(id=>FAVS.includes(id)).concat(TILE_ORDER.filter(id=>!FAVS.includes(id)));
+  for(const id of order)box.insertBefore($(id),soon);
+  for(const id of TILE_ORDER){const el=$(id),st=el.querySelector('.fav');st.classList.toggle('on',FAVS.includes(id));st.textContent=FAVS.includes(id)?'★':'☆';
+    if(anim){const o=before.get(id),n=el.getBoundingClientRect();if(o.top!==n.top)el.animate([{transform:`translateY(${o.top-n.top}px)`},{transform:'none'}],{duration:260,easing:'ease-out'});}}}
+for(const id of TILE_ORDER){const st=document.createElement('span');st.className='fav';st.setAttribute('role','button');st.setAttribute('aria-label','Favorit');$(id).appendChild(st);
+  st.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();FAVS=FAVS.includes(id)?FAVS.filter(x=>x!==id):FAVS.concat(id);
+    try{localStorage.setItem('favs',JSON.stringify(FAVS));}catch(_){}st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop');sortTiles(true);});
+  st.addEventListener('pointerdown',e=>e.stopPropagation());}
+sortTiles(false);
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
 $('bLang').onclick=()=>toast('Weitere Sprachen kommen bald.');
