@@ -146,9 +146,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .rules h3{margin:14px 0 4px;font-size:15px;color:#ffd54a}.rules p{margin:4px 0}.rules ul,.rules ol{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
 #ovAdv,#ovSkAdv{z-index:92}
 #scrSkRules{z-index:93}
-#skWrap,#patWrap,#mmWrap,#prWrap,#solWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
-#skWrap.on,#patWrap.on,#mmWrap.on,#prWrap.on,#solWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe,#prWrap iframe,#solWrap iframe{width:100%;height:100%;border:0;display:block}
-#ovPatAdv,#ovMmAdv,#ovPrAdv{z-index:92}#scrPatRules,#scrMmRules,#scrPrRules,#scrSolRules{z-index:93}
+#skWrap,#patWrap,#mmWrap,#prWrap,#solWrap,#pkWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
+#skWrap.on,#patWrap.on,#mmWrap.on,#prWrap.on,#solWrap.on,#pkWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe,#prWrap iframe,#solWrap iframe,#pkWrap iframe{width:100%;height:100%;border:0;display:block}
+#ovPatAdv,#ovMmAdv,#ovPrAdv{z-index:92}#scrPatRules,#scrMmRules,#scrPrRules,#scrSolRules,#scrPkRules{z-index:93}
 .patstats{text-align:center;color:#9bb;font-size:14px;margin:4px 0 2px}
 .optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;font-size:15px}
 .sw{width:52px;height:30px;border-radius:15px;background:#0f2016;border:1px solid #4a8a5a;position:relative;padding:0;flex-shrink:0;transition:background .2s}
@@ -205,6 +205,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <button class="tile" id="tMm"><span class="ico">🂷</span><span><b>Mau Mau</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tPr"><span class="ico">🂾</span><span><b>Präsident</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tSol"><span class="ico">🃁</span><span><b>Solitär</b><br><small>allein, klassisch (Klondike)</small></span></button>
+ <button class="tile" id="tPk"><span class="ico">🃎</span><span><b>Poker</b><br><small>1 gegen 1, Chips sammeln</small></span></button>
  <button class="tile" id="tPat"><span class="ico">🂱</span><span><b>Patience</b><br><small>allein, alle Karten auf 2 Haufen</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
@@ -362,6 +363,23 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <h3>Schwierigkeit</h3><ul><li>Leicht: 1 Karte aufdecken, mit Zurück.</li><li>Mittel: 3 Karten aufdecken, mit Zurück.</li><li>Schwer: 3 Karten aufdecken, ohne Zurück.</li></ul>
 </div></div>
 <div id="solWrap"></div>
+<div class="scr" id="scrPk"><div class="hdr"><button class="ib" id="pkHome">‹</button><h1>Poker</h1><button class="ib qbtn" id="pkRulesBtn" aria-label="Regeln">?</button></div>
+ <div class="panel">
+  <div style="font-size:15px;margin-top:6px">Schwierigkeitsgrad</div>
+  <div class="lvl" id="pkLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="pkLvlTrk"><div class="bar"></div><div class="fill" id="pkLvlFill"></div>
+   <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="pkLvlThumb"></div></div>
+   <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
+  <p id="pkRec" style="font-size:14px;color:#ffd54a;margin:10px 0 0;text-align:center"></p><p id="pkLvTxt" style="font-size:13px;color:#9bb;margin:6px 0 0"></p>
+ </div>
+ <button class="ib big main" id="pkResume">Letztes Spiel fortsetzen</button>
+ <button class="ib big" id="pkNew">Neues Spiel</button>
+</div>
+<div class="scr" id="scrPkRules"><div class="hdr"><button class="ib" id="pkRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
+ <h3>Ablauf</h3><ul><li>Du spielst gegen einen Bot. Jeder bekommt 5 Karten, du siehst nur deine.</li><li>Stell rechts am Rad deinen Einsatz ein (1 bis 5 Chips): Kreis gedrückt halten und hoch oder runter wischen.</li><li>Tippe die Karten an, die du tauschen willst, dann „TAUSCHEN“ (oder „BEHALTEN“). Danach tauscht der Bot.</li><li>Die bessere Pokerhand gewinnt den doppelten Einsatz zurück, sonst ist der Einsatz weg.</li><li>Du startest mit 5 Chips. Bei 0 ist das Spiel vorbei. Dein höchster Chipstand ist dein Rekord.</li></ul>
+ <h3>Hände (von stark nach schwach)</h3><ul><li>Royal Flush: 10, B, D, K, A in einer Farbe</li><li>Straight Flush: Straße in einer Farbe</li><li>Vierling: 4 gleiche</li><li>Full House: Drilling + Paar</li><li>Flush: 5 Karten einer Farbe</li><li>Straße: 5 in Folge (A-2-3-4-5 zählt auch)</li><li>Drilling, Zwei Paare, Paar, Höchste Karte</li></ul>
+ <h3>Schwierigkeit</h3><ul><li>Leicht: Bei Gleichstand bekommst du den Einsatz zurück.</li><li>Mittel: Der Bot sieht deine Karten vor dem Tausch und tauscht danach. Gleichstand zählt für den Bot.</li><li>Schwer: Wie Mittel, aber Gewinn und Verlust zählen doppelt.</li></ul>
+</div></div>
+<div id="pkWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Ziel</h3><p>Als Erster alle Karten loswerden. Wer am Ende über alle Runden die wenigsten Punkte hat, gewinnt.</p>
 <h3>Karten</h3><p>2 Kartenspiele mit 6 Jokern (110 Karten). Jeder bekommt 12 Karten, der Startspieler 13. Er zieht in seinem ersten Zug nicht.</p>
@@ -1433,7 +1451,7 @@ function hasSave(){try{return!!localStorage.getItem('romme_save');}catch(_){retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('pagehide',saveGame);
 // ---------- Bildschirme ----------
-function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr','scrSol'])$(s).classList.toggle('on',s===id);}
+function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr','scrSol','scrPk'])$(s).classList.toggle('on',s===id);}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
@@ -1578,9 +1596,34 @@ function solOpenGame(resume){solSave();const w=$('solWrap');w.innerHTML=`<iframe
 $('solNew').onclick=()=>{try{localStorage.removeItem('sol_save');}catch(_){}solOpenGame(false);};
 $('solResume').onclick=()=>solOpenGame(true);
 window.addEventListener('message',e=>{if(e.data&&e.data.sol==='exit'){$('solWrap').classList.remove('on');$('solWrap').innerHTML='';openSolMenu();}});
+// ================= Poker: Menü und Spiel im eigenen Rahmen =================
+let PKC={level:'mittel'};try{Object.assign(PKC,JSON.parse(localStorage.getItem('pk_set')||'{}'));}catch(_){}
+const pkSave=()=>{try{localStorage.setItem('pk_set',JSON.stringify(PKC));}catch(_){}};
+const pkHasSave=()=>{try{return!!localStorage.getItem('pk_save');}catch(_){return false;}};
+const PKTXT={leicht:'Gleichstand: Einsatz zurück.',mittel:'Bot sieht deine Karten vor dem Tausch, Gleichstand für den Bot.',schwer:'Wie Mittel, Gewinn und Verlust zählen doppelt.'};
+let pkPos=LV.indexOf(PKC.level),pkAnim=0;if(pkPos<0)pkPos=1;
+function pkDrawLv(){const x=Math.max(0,Math.min(2,pkPos)),col=lvlColor(x),pc=x*50+'%';$('pkLvlFill').style.width=pc;$('pkLvlFill').style.background=col;
+  $('pkLvlThumb').style.left=pc;$('pkLvlThumb').style.background=col;const n=Math.round(x);
+  document.querySelectorAll('#pkLvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===n);s.style.color=i===n?col:'';});$('pkLvTxt').textContent=PKTXT[LV[n]];}
+function pkAnimTo(to){cancelAnimationFrame(pkAnim);const from=pkPos,t0=performance.now(),D=200+Math.abs(to-from)*120;
+  const f=t=>{const k=Math.min(1,(t-t0)/D);pkPos=from+(to-from)*(1-Math.pow(1-k,3));pkDrawLv();if(k<1)pkAnim=requestAnimationFrame(f);};pkAnim=requestAnimationFrame(f);}
+function pkSetLv(i){PKC.level=LV[i];pkSave();pkAnimTo(i);}
+{const trk=$('pkLvlTrk'),root=$('pkLvl');const at=e=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-r.left)/r.width*2));};
+  root.addEventListener('pointerdown',e=>{if(e.target.dataset.v!=null)return;cancelAnimationFrame(pkAnim);root.setPointerCapture(e.pointerId);root.classList.add('drag');pkPos=at(e);pkDrawLv();
+    const mv=ev=>{pkPos=at(ev);pkDrawLv();};const up=()=>{root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',up);root.classList.remove('drag');pkSetLv(Math.round(pkPos));};
+    root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);});
+  document.querySelectorAll('#pkLvl .marks span').forEach(s=>s.addEventListener('click',()=>pkSetLv(+s.dataset.v)));}
+pkDrawLv();
+$('pkRulesBtn').onclick=()=>{$('scrPkRules').classList.add('on');$('scrPkRules').scrollTop=0;};$('pkRulesClose').onclick=()=>$('scrPkRules').classList.remove('on');
+function openPkMenu(){$('pkResume').disabled=!pkHasSave();let r=0;try{r=+localStorage.getItem('pk_rec')||0;}catch(_){}$('pkRec').textContent=r?`🏆 Rekord: ${r} Chips`:'';showScr('scrPk');}
+$('tPk').onclick=openPkMenu;$('pkHome').onclick=()=>showScr('scrHome');
+function pkOpenGame(resume){pkSave();const w=$('pkWrap');w.innerHTML=`<iframe src="poker.html${resume?'?resume=1':''}" title="Poker"></iframe>`;w.classList.add('on');}
+$('pkNew').onclick=()=>{try{localStorage.removeItem('pk_save');}catch(_){}pkOpenGame(false);};
+$('pkResume').onclick=()=>pkOpenGame(true);
+window.addEventListener('message',e=>{if(e.data&&e.data.pk==='exit'){$('pkWrap').classList.remove('on');$('pkWrap').innerHTML='';openPkMenu();}});
 // ================= Favoriten: Stern rechts auf jeder Kachel, Favoriten stehen oben =================
 let FAVS=[];try{FAVS=JSON.parse(localStorage.getItem('favs')||'[]');}catch(_){}
-const TILE_ORDER=['tRomme','tSk','tMm','tPr','tSol','tPat'];
+const TILE_ORDER=['tRomme','tSk','tMm','tPr','tPk','tSol','tPat'];
 function sortTiles(anim){const box=$('tRomme').parentNode,soon=box.querySelector('.tile.soon');const before=new Map(TILE_ORDER.map(id=>[id,$(id).getBoundingClientRect()]));
   const order=TILE_ORDER.filter(id=>FAVS.includes(id)).concat(TILE_ORDER.filter(id=>!FAVS.includes(id)));
   for(const id of order)box.insertBefore($(id),soon);
