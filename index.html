@@ -141,9 +141,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .rules h3{margin:14px 0 4px;font-size:15px;color:#ffd54a}.rules p{margin:4px 0}.rules ul,.rules ol{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
 #ovAdv,#ovSkAdv{z-index:92}
 #scrSkRules{z-index:93}
-#skWrap,#patWrap,#mmWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
-#skWrap.on,#patWrap.on,#mmWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe{width:100%;height:100%;border:0;display:block}
-#ovPatAdv,#ovMmAdv{z-index:92}#scrPatRules,#scrMmRules{z-index:93}
+#skWrap,#patWrap,#mmWrap,#prWrap{position:fixed;inset:0;z-index:96;display:none;background:#1e3d2a}
+#skWrap.on,#patWrap.on,#mmWrap.on,#prWrap.on{display:block}#skWrap iframe,#patWrap iframe,#mmWrap iframe,#prWrap iframe{width:100%;height:100%;border:0;display:block}
+#ovPatAdv,#ovMmAdv,#ovPrAdv{z-index:92}#scrPatRules,#scrMmRules,#scrPrRules{z-index:93}
 .patstats{text-align:center;color:#9bb;font-size:14px;margin:4px 0 2px}
 .optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;font-size:15px}
 .sw{width:52px;height:30px;border-radius:15px;background:#0f2016;border:1px solid #4a8a5a;position:relative;padding:0;flex-shrink:0;transition:background .2s}
@@ -198,6 +198,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
  <button class="tile" id="tMm"><span class="ico">🂷</span><span><b>Mau Mau</b><br><small>gegen 3 Bots</small></span></button>
+ <button class="tile" id="tPr"><span class="ico">👑</span><span><b>Präsident</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tPat"><span class="ico">🂱</span><span><b>Patience</b><br><small>allein, alle Karten auf 2 Haufen</small></span></button>
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
@@ -305,6 +306,35 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optrow"><span>Ass mit Ass abwehren<br><small style="color:#9bb">Wer aussetzen muss, darf ein Ass dazwischenlegen</small></span><button class="sw" id="mmAC" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="mmAdvClose">Fertig</button></div></div></div>
 <div id="mmWrap"></div>
+<div class="scr" id="scrPr"><div class="hdr"><button class="ib" id="prHome">‹</button><h1>Präsident</h1><button class="ib qbtn" id="prRulesBtn" aria-label="Regeln">?</button></div>
+ <div class="panel">
+  <div style="font-size:15px;margin-top:6px">Schwierigkeitsgrad</div>
+  <div class="lvl" id="prLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="prLvlTrk"><div class="bar"></div><div class="fill" id="prLvlFill"></div>
+   <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="prLvlThumb"></div></div>
+   <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
+  <button class="ib advbtn" id="prAdvBtn">⚙ Erweiterte Einstellungen</button>
+ </div>
+ <button class="ib big main" id="prResume">Letztes Spiel fortsetzen</button>
+ <button class="ib big" id="prNew">Neues Spiel</button>
+</div>
+<div class="scr" id="scrPrRules"><div class="hdr"><button class="ib" id="prRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
+ <h3>Ablauf</h3><ul><li>54 Karten (mit 2 Jokern), du gegen 3 Bots. Alle Karten werden verteilt.</li><li>Rangfolge: 3 niedrigste … K, A, 2, Joker höchste. Die Farbe ist egal.</li><li>Wer eröffnet, legt eine Karte oder mehrere gleiche (Paar, Drilling …). Die anderen legen gleich viele Karten mit höherem Wert oder passen.</li><li>Wer gepasst hat, ist bis zum Ende des Stichs raus. Passen alle, eröffnet, wer zuletzt gelegt hat.</li></ul>
+ <h3>Joker und 2</h3><ul><li>Ein Joker ersetzt in einer Kombination jeden Wert (7 + Joker = Paar 7er). Allein ist er die höchste Karte.</li><li>Eine 2 oder ein einzelner Joker räumt den Stich sofort ab, du eröffnest neu.</li></ul>
+ <h3>Reihen (in den Einstellungen)</h3><ul><li>Ab 3 Karten in Folge in einer Farbe, z. B. ♥5-♥6-♥7, ohne 2. Joker füllen Lücken.</li><li>Auf eine Reihe passt nur eine gleich lange, höhere Reihe.</li></ul>
+ <h3>Ränge, Tausch, Punkte</h3><ul><li>Wer zuerst fertig ist, wird Präsident (3 Punkte), dann Vizepräsident (2), Vize-Arschloch (1), Arschloch (0).</li><li>Ab Runde 2: Das Arschloch gibt dem Präsidenten seine 2 besten Karten und bekommt 2 beliebige zurück. Vize-Arschloch und Vize tauschen 1 Karte. Das Arschloch eröffnet.</li><li>In Runde 1 fängt an, wer die ♣3 hat. Nach der letzten Runde gewinnt, wer die meisten Punkte hat.</li></ul>
+</div></div>
+<div class="ov" id="ovPrAdv"><div class="box"><h2>Erweiterte Einstellungen</h2>
+ <div class="optl">Runden pro Spiel</div>
+ <div class="stepper"><button class="ib stp" id="prRMinus">−</button><div class="stv"><b id="prRVal">5</b><small id="prRSub">Runden</small></div><button class="ib stp" id="prRPlus">+</button></div>
+ <div class="optl">Karten legen per</div>
+ <div class="seg" id="prInSeg"><div class="knob"></div><button data-v="drag">Ziehen</button><button data-v="sel">Auswählen</button></div>
+ <div class="optl">Karten abgeben (Tausch) per</div>
+ <div class="seg" id="prGiveSeg"><div class="knob"></div><button data-v="tap">Antippen</button><button data-v="drag">Ziehen</button></div>
+ <div class="optl">Passen per</div>
+ <div class="seg" id="prPassSeg"><div class="knob"></div><button data-v="btn">Knopf</button><button data-v="dbl">Doppeltipp</button></div>
+ <div class="optrow"><span>Reihen erlaubt<br><small style="color:#9bb">ab 3 Karten in Folge in einer Farbe</small></span><button class="sw" id="prRuns" role="switch"><i></i></button></div>
+ <div class="btns"><button class="ib" id="prAdvClose">Fertig</button></div></div></div>
+<div id="prWrap"></div>
 <div class="scr" id="scrRules"><div class="hdr"><button class="ib" id="bRulesClose">‹</button><h1>Regeln</h1></div><div class="rules">
 <h3>Ziel</h3><p>Als Erster alle Karten loswerden. Wer am Ende über alle Runden die wenigsten Punkte hat, gewinnt.</p>
 <h3>Karten</h3><p>2 Kartenspiele mit 6 Jokern (110 Karten). Jeder bekommt 12 Karten, der Startspieler 13. Er zieht in seinem ersten Zug nicht.</p>
@@ -1376,7 +1406,7 @@ function hasSave(){try{return!!localStorage.getItem('romme_save');}catch(_){retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('pagehide',saveGame);
 // ---------- Bildschirme ----------
-function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm'])$(s).classList.toggle('on',s===id);}
+function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr'])$(s).classList.toggle('on',s===id);}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
@@ -1464,6 +1494,38 @@ $('mmNew').onclick=()=>{try{localStorage.removeItem('mm_save');}catch(_){}mmOpen
 $('mmResume').onclick=()=>mmOpenGame(true);
 $('mmTut').onclick=()=>{mmSave();const w=$('mmWrap');w.innerHTML='<iframe src="maumau.html?tutorial=1" title="Mau Mau Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.mm==='exit'){$('mmWrap').classList.remove('on');$('mmWrap').innerHTML='';openMmMenu();}});
+// ================= Präsident: Menü und Spiel im eigenen Rahmen =================
+let PRC={level:'mittel',rounds:5,input:'drag',runs:false,pass:'btn',give:'tap'};try{Object.assign(PRC,JSON.parse(localStorage.getItem('pr_set')||'{}'));}catch(_){}
+const prSave=()=>{try{localStorage.setItem('pr_set',JSON.stringify(PRC));}catch(_){}};
+const prHasSave=()=>{try{return!!localStorage.getItem('pr_save');}catch(_){return false;}};
+let prPos=LV.indexOf(PRC.level),prAnim=0;if(prPos<0)prPos=1;
+function prDrawLv(){const x=Math.max(0,Math.min(2,prPos)),col=lvlColor(x),pc=x*50+'%';$('prLvlFill').style.width=pc;$('prLvlFill').style.background=col;
+  $('prLvlThumb').style.left=pc;$('prLvlThumb').style.background=col;const n=Math.round(x);
+  document.querySelectorAll('#prLvl .marks span').forEach((s,i)=>{s.classList.toggle('on',i===n);s.style.color=i===n?col:'';});}
+function prAnimTo(to){cancelAnimationFrame(prAnim);const from=prPos,t0=performance.now(),D=200+Math.abs(to-from)*120;
+  const f=t=>{const k=Math.min(1,(t-t0)/D);prPos=from+(to-from)*(1-Math.pow(1-k,3));prDrawLv();if(k<1)prAnim=requestAnimationFrame(f);};prAnim=requestAnimationFrame(f);}
+function prSetLv(i){PRC.level=LV[i];prSave();prAnimTo(i);}
+{const trk=$('prLvlTrk'),root=$('prLvl');const at=e=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-r.left)/r.width*2));};
+  root.addEventListener('pointerdown',e=>{if(e.target.dataset.v!=null)return;cancelAnimationFrame(prAnim);root.setPointerCapture(e.pointerId);root.classList.add('drag');prPos=at(e);prDrawLv();
+    const mv=ev=>{prPos=at(ev);prDrawLv();};const up=()=>{root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',up);root.classList.remove('drag');prSetLv(Math.round(prPos));};
+    root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);});
+  document.querySelectorAll('#prLvl .marks span').forEach(s=>s.addEventListener('click',()=>prSetLv(+s.dataset.v)));}
+prDrawLv();
+const PRSEG=[['prInSeg','input'],['prGiveSeg','give'],['prPassSeg','pass']];
+function prDrawAdv(){for(const [id,k] of PRSEG){const sg=$(id),bs=[...sg.querySelectorAll('button')];sg.classList.toggle('r',bs[1].dataset.v===PRC[k]);bs.forEach(b=>b.classList.toggle('on',b.dataset.v===PRC[k]));}
+  const n=+PRC.rounds;$('prRVal').textContent=n?n:'∞';$('prRSub').textContent=n?(n===1?'Runde':'Runden'):'unendlich';$('prRMinus').disabled=n<=0;$('prRPlus').disabled=n>=20;
+  $('prRuns').classList.toggle('on',!!PRC.runs);}
+for(const [id,k] of PRSEG)$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{PRC[k]=b.dataset.v;prSave();prDrawAdv();});
+$('prRMinus').onclick=()=>{PRC.rounds=Math.max(0,+PRC.rounds-1);prSave();prDrawAdv();};$('prRPlus').onclick=()=>{PRC.rounds=Math.min(20,+PRC.rounds+1);prSave();prDrawAdv();};
+$('prRuns').onclick=()=>{PRC.runs=!PRC.runs;prSave();prDrawAdv();};
+$('prAdvBtn').onclick=()=>{prDrawAdv();$('ovPrAdv').classList.add('on');};$('prAdvClose').onclick=()=>$('ovPrAdv').classList.remove('on');
+$('prRulesBtn').onclick=()=>{$('scrPrRules').classList.add('on');$('scrPrRules').scrollTop=0;};$('prRulesClose').onclick=()=>$('scrPrRules').classList.remove('on');
+function openPrMenu(){$('prResume').disabled=!prHasSave();showScr('scrPr');}
+$('tPr').onclick=openPrMenu;$('prHome').onclick=()=>showScr('scrHome');
+function prOpenGame(resume){prSave();const w=$('prWrap');w.innerHTML=`<iframe src="praesident.html${resume?'?resume=1':''}" title="Präsident"></iframe>`;w.classList.add('on');}
+$('prNew').onclick=()=>{try{localStorage.removeItem('pr_save');}catch(_){}prOpenGame(false);};
+$('prResume').onclick=()=>prOpenGame(true);
+window.addEventListener('message',e=>{if(e.data&&e.data.pr==='exit'){$('prWrap').classList.remove('on');$('prWrap').innerHTML='';openPrMenu();}});
 $('tRomme').onclick=openRommeMenu;
 $('bSettings').onclick=()=>toast('Einstellungen kommen bald.');
 $('bLang').onclick=()=>toast('Weitere Sprachen kommen bald.');
