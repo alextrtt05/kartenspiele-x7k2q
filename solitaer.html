@@ -214,4 +214,54 @@ function tutStart(){const C=(s,r)=>({id:ID(s,r),s,r,up:false});
   G={stock:[...rest,C(0,2)],waste:[],found:[[],[],[],[]],tab,drawn:0};HIST=[];moves=0;render();tutShow();}
 (function boot(){if(TUT)return tutStart();let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('sol_save')||'null');}catch(_){}}
   if(sv&&sv.G){G=sv.G;HIST=sv.H||[];moves=sv.moves||0;render();}else start();})();
-</script></body></html>
+</script><script>window.I18N=[["Rommé", "Rummy"], ["Offiziersskat", "Officer's Skat"], ["Präsident", "President"], ["Solitär", "Solitaire"], ["Leicht", "Easy"], ["Mittel", "Medium"], ["Schwer", "Hard"], ["leicht", "easy"], ["mittel", "medium"], ["schwer", "hard"], ["Schwierigkeit", "Difficulty"], ["Regeln", "Rules"], ["Einstellungen", "Settings"], ["Erweiterte Einstellungen", "Advanced settings"], ["Tutorial beenden", "End tutorial"], ["Weiter", "Next"], ["Fertig", "Done"], ["Menü", "Menu"], ["Weiterspielen", "Keep playing"], ["Neues Spiel", "New game"], ["Nächste Runde", "Next round"], ["Nächstes Spiel", "Next game"], ["Schließen", "Close"], ["Zurück", "Undo"], ["Du", "You"], ["West", "West"], ["Nord", "North"], ["Ost", "East"], ["Süd", "South"], ["Bot", "Bot"], ["Joker", "Joker"], ["Karten", "Cards"], ["Punkte", "Points"], ["Punkt", "point"], ["Runde", "Round"], ["Runden", "Rounds"], ["Spiel", "Game"], ["Spiele", "Games"], ["Ziehen", "Drag"], ["Antippen", "Tap"], ["Knopf", "Button"], ["Doppeltipp", "Double tap"], ["Auswählen", "Select"], ["weniger", "less"], ["mehr", "more"], ["Du bist nicht dran.", "It's not your turn."], ["Du bist dran", "Your turn"], ["{} ist dran", "{0}'s turn"], ["Lies erst den Hinweis.", "Read the hint first."], ["Nimm die Karte aus dem Hinweis.", "Take the card from the hint."], ["Unentschieden", "Draw"], ["Ziel", "Goal"], ["Karten legen", "Playing cards"], ["Bedienung", "Controls"], ["Gewinnen", "Winning"], ["Ablauf", "How it works"], ["Stapel", "Stock"], ["Tutorial", "Tutorial"], ["Spielen", "Playing"], ["Karte hier ablegen", "Drop card here"], ["Zug {}", "Turn {0}"], ["Du: {} Pkt", "You: {0} pts"], ["{}: {} Pkt", "{0}: {1} pts"], ["Du {} : {} Bot", "You {0} : {1} Bot"], ["Runde {}/{}", "Round {0}/{1}"], ["Spiel {}/{}", "Game {0}/{1}"], ["B", "J"], ["D", "Q"], ["🎉 Geschafft!", "🎉 Solved!"], ["Zum Solitär-Menü", "To Solitaire menu"], ["Das Spiel wird gespeichert und kann im Solitär-Menü fortgesetzt werden.", "The game is saved and can be continued from the Solitaire menu."], ["1 Karte aufdecken, Zurück erlaubt.", "Turn over 1 card, undo allowed."], ["3 Karten aufdecken, Zurück erlaubt.", "Turn over 3 cards, undo allowed."], ["3 Karten aufdecken, kein Zurück.", "Turn over 3 cards, no undo."], ["Züge: {}", "Moves: {0}"], ["Mach erst den Schritt aus dem Hinweis.", "Do the step from the hint first."], ["Auf die Ablage nur einzelne Karten.", "Only single cards go onto the foundations."], ["Ablage: gleiche Farbe, aufsteigend ab Ass.", "Foundations: same suit, up from Ace."], ["Absteigend und abwechselnd rot/schwarz anlegen.", "Build down in alternating red/black."], ["Auf ein leeres Feld darf nur ein König.", "Only a King may go into an empty column."], ["In {} Zügen gelöst.", "Solved in {0} moves."], ["Diese Karte passt gerade nirgends.", "This card doesn't fit anywhere right now."], ["Willkommen bei Solitär! Ziel: Alle Karten auf die <b>4 Ablagen<\/b> oben rechts bringen, jede Farbe vom <b>Ass bis zum König<\/b>.", "Welcome to Solitaire! Goal: get all cards onto the <b>4 foundations<\/b> at the top right, each suit from <b>Ace to King<\/b>."], ["Asse kommen immer zuerst auf die Ablage. <b>Tippe auf das ♣A<\/b>, dann fliegt es von allein hin.", "Aces always go onto the foundations first. <b>Tap the ♣A<\/b> and it flies there by itself."], ["Unten legst du Karten <b>absteigend<\/b> und <b>abwechselnd rot und schwarz<\/b> an. Die rote <b>♥6<\/b> passt auf die schwarze ♠7. Tippe sie an oder zieh sie hin.", "Below, you build cards <b>down<\/b> in <b>alternating red and black<\/b>. The red <b>♥6<\/b> fits on the black ♠7. Tap it or drag it there."], ["Die verdeckte Karte darunter wurde aufgedeckt: die <b>♣2<\/b>. Die passt auf dein ♣A. Bring sie auf die Ablage.", "The face-down card underneath was turned over: the <b>♣2<\/b>. It fits on your ♣A. Move it to the foundation."], ["Auf eine <b>leere Spalte<\/b> darf nur ein <b>König<\/b>. Leg den <b>♥K<\/b> in die freie Spalte ganz links.", "Only a <b>King<\/b> may go into an <b>empty column<\/b>. Put the <b>♥K<\/b> into the free column on the far left."], ["Die <b>♣5<\/b> wurde frei. Leg sie auf die rote ♥6.", "The <b>♣5<\/b> is free now. Put it on the red ♥6."], ["Du kannst auch <b>mehrere Karten zusammen<\/b> verschieben. Zieh die <b>♠7<\/b> mit allem darauf auf die rote ♦8.", "You can also move <b>several cards together<\/b>. Drag the <b>♠7<\/b> with everything on it onto the red ♦8."], ["Kommst du nicht weiter, tippst du oben links auf den <b>Stapel<\/b>. Dann wird eine neue Karte aufgedeckt. Probier es aus.", "When you're stuck, tap the <b>stock<\/b> at the top left. A new card is turned over. Try it."], ["Die <b>♣3<\/b> passt auf die Ablage. Bring sie hin.", "The <b>♣3<\/b> fits on the foundation. Move it there."], ["Super! So geht es weiter, bis alle Karten oben liegen. Ist der Stapel leer, tippst du auf ↻ und gehst ihn nochmal durch. Bei <b>Leicht<\/b> deckst du 1 Karte auf, bei <b>Mittel<\/b> 3, bei <b>Schwer<\/b> 3 ohne Zurück-Knopf. Viel Spaß!", "Great! Keep going until all cards are at the top. When the stock is empty, tap ↻ and go through it again. On <b>Easy<\/b> you turn over 1 card, on <b>Medium<\/b> 3, on <b>Hard<\/b> 3 without the undo button. Have fun!"]];
+(function(){
+let L=null;try{L=localStorage.getItem('lang');}catch(_){}
+if(L!=='de'&&L!=='en'){const n=String((navigator.languages&&navigator.languages[0])||navigator.language||'de').toLowerCase();L=n.startsWith('de')?'de':'en';}
+window.LANG=L;document.documentElement.lang=L;
+window.T=s=>s;
+if(L!=='en')return;
+const norm=s=>String(s).replace(/\s+/g,' ').trim();
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const EX=new Map(),PT=[],tpl=document.createElement('template');
+for(const [k,v] of (window.I18N||[])){
+  if(k.includes('{}')){const parts=norm(k).split('{}');PT.push([new RegExp('^'+parts.map(esc).join('(.+?)')+'$'),v,parts.join('').length]);continue;}
+  EX.set(norm(k),v);if(k.includes('<')||k.includes('&')){tpl.innerHTML=k;EX.set(norm(tpl.innerHTML),v);EX.set(norm(tpl.content.textContent),v);}
+}
+PT.sort((a,b)=>b[2]-a[2]);
+const DEBUG=(()=>{try{return localStorage.getItem('i18n_debug')==='1';}catch(_){return false;}})();
+window.__miss=new Set();
+function tr(s,noPat){const k=norm(s);if(!k)return null;if(EX.has(k))return EX.get(k);
+  if(noPat)return null;
+  for(const [re,v] of PT){const m=k.match(re);if(m)return v.replace(/\{(\d+)\}/g,(_,i)=>{const c=m[+i+1];const t=tr(c);return t!=null?t:fixCards(c);});}
+  {const m=k.match(/^(<(\w+)[^>]*>)([^<]*)(<\/\2>)$/);if(m){const t=tr(m[3]);if(t!=null)return m[1]+t+m[4];}}
+  if(k.includes(' · ')){let ch=false;const o=k.split(' · ').map(x=>{const t=tr(x);if(t!=null){ch=true;return t;}return x;});if(ch)return o.join(' · ');}
+  return null;}
+const fixCards=s=>s.replace(/([♣♠♥♦])B(?![a-zäöüß])/g,'$1J').replace(/([♣♠♥♦])D(?![a-zäöüß])/g,'$1Q').replace(/\bB([♣♠♥♦])/g,'J$1').replace(/\bD([♣♠♥♦])/g,'Q$1');
+window.T=s=>{const t=tr(s);return t!=null?t:s;};
+const GER=/[äöüßÄÖÜ]|\b(der|die|das|und|ist|du|nicht|eine?|Karte|Karten|zieh|tippe|legt?|wirft|nimmt)\b/i;
+function doText(n){const d=n.data;if(!d.trim())return;
+  if(d==='B'||d==='D'){const p=n.parentElement;if(p&&p.closest('.card,.hc,.hcard,.c,.ci,.cc,.crd,[class*="card"]')){n.data=d==='B'?'J':'Q';}return;}
+  const t=tr(d);let out=t!=null?d.match(/^\s*/)[0]+t+d.match(/\s*$/)[0]:d;out=fixCards(out);
+  if(out!==d)n.data=out;else if(DEBUG&&t==null&&GER.test(d))window.__miss.add(norm(d));}
+function doAttr(el){for(const a of ['title','placeholder','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const t=tr(v);if(t!=null)el.setAttribute(a,t);}}}
+function doEl(el,top){if(el.nodeType===3)return doText(el);if(el.nodeType!==1)return;const tg=el.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEMPLATE')return;
+  doAttr(el);
+  if(el.firstElementChild&&inlineOnly(el)){const tl=el.textContent.length;if(tl&&tl<2000){const h=el.innerHTML;const t=tr(h,tl>400);if(t!=null&&t!==h){el.innerHTML=t;fixTree(el);return;}}}
+  for(const c of [...el.childNodes])doEl(c);}
+function fixTree(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const o=fixCards(n.data);if(o!==n.data)n.data=o;}}
+const INL=':not(b,i,span,br,small,u,em,strong,sup,sub)';const inlineOnly=el=>!el.querySelector(INL);
+let busy=false;
+const mo=new MutationObserver(recs=>{if(busy)return;busy=true;try{
+  for(const r of recs){
+    if(r.type==='characterData'){doText(r.target);continue;}
+    const t=r.target;
+    if(t.nodeType===1&&t.firstElementChild&&t.textContent.length<400&&inlineOnly(t)){const h=t.innerHTML,v=tr(h);if(v!=null&&v!==h){t.innerHTML=v;fixTree(t);continue;}}
+    for(const n of r.addedNodes)if(n.isConnected)doEl(n);
+  }}finally{mo.takeRecords();busy=false;}});
+function start(){busy=true;doEl(document.body);if(document.title){const t=tr(document.title);if(t)document.title=t;}busy=false;
+  mo.observe(document.body,{subtree:true,childList:true,characterData:true});}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+</body></html>

@@ -223,4 +223,54 @@ function tutDeck(){const C=(s,r)=>({id:s*13+r,s,r});
 $('coachNext').onclick=()=>{if(TS().need==='end')return exitToMenu();tStep++;tutShow();};
 $('coachX').onclick=()=>exitToMenu();
 (function boot(){if(TUT){S={chips:5,best:5,bet:1};return deal();}let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pk_save')||'null');}catch(_){}}start(sv&&sv.chips>0?sv:null);})();
-</script></body></html>
+</script><script>window.I18N=[["Rommé", "Rummy"], ["Offiziersskat", "Officer's Skat"], ["Präsident", "President"], ["Solitär", "Solitaire"], ["Leicht", "Easy"], ["Mittel", "Medium"], ["Schwer", "Hard"], ["leicht", "easy"], ["mittel", "medium"], ["schwer", "hard"], ["Schwierigkeit", "Difficulty"], ["Regeln", "Rules"], ["Einstellungen", "Settings"], ["Erweiterte Einstellungen", "Advanced settings"], ["Tutorial beenden", "End tutorial"], ["Weiter", "Next"], ["Fertig", "Done"], ["Menü", "Menu"], ["Weiterspielen", "Keep playing"], ["Neues Spiel", "New game"], ["Nächste Runde", "Next round"], ["Nächstes Spiel", "Next game"], ["Schließen", "Close"], ["Zurück", "Undo"], ["Du", "You"], ["West", "West"], ["Nord", "North"], ["Ost", "East"], ["Süd", "South"], ["Bot", "Bot"], ["Joker", "Joker"], ["Karten", "Cards"], ["Punkte", "Points"], ["Punkt", "point"], ["Runde", "Round"], ["Runden", "Rounds"], ["Spiel", "Game"], ["Spiele", "Games"], ["Ziehen", "Drag"], ["Antippen", "Tap"], ["Knopf", "Button"], ["Doppeltipp", "Double tap"], ["Auswählen", "Select"], ["weniger", "less"], ["mehr", "more"], ["Du bist nicht dran.", "It's not your turn."], ["Du bist dran", "Your turn"], ["{} ist dran", "{0}'s turn"], ["Lies erst den Hinweis.", "Read the hint first."], ["Nimm die Karte aus dem Hinweis.", "Take the card from the hint."], ["Unentschieden", "Draw"], ["Ziel", "Goal"], ["Karten legen", "Playing cards"], ["Bedienung", "Controls"], ["Gewinnen", "Winning"], ["Ablauf", "How it works"], ["Stapel", "Stock"], ["Tutorial", "Tutorial"], ["Spielen", "Playing"], ["Karte hier ablegen", "Drop card here"], ["Zug {}", "Turn {0}"], ["Du: {} Pkt", "You: {0} pts"], ["{}: {} Pkt", "{0}: {1} pts"], ["Du {} : {} Bot", "You {0} : {1} Bot"], ["Runde {}/{}", "Round {0}/{1}"], ["Spiel {}/{}", "Game {0}/{1}"], ["B", "J"], ["D", "Q"], ["Einsatz", "Bet"], ["Tauschen", "Swap"], ["TAUSCHEN", "SWAP"], ["BEHALTEN", "KEEP"], ["NÄCHSTE RUNDE", "NEXT ROUND"], ["Keine Chips mehr", "Out of chips"], ["Zum Poker-Menü", "To Poker menu"], ["Dein Chipstand wird gespeichert und kann im Poker-Menü fortgesetzt werden.", "Your chips are saved and you can continue from the Poker menu."], ["Höchste Karte", "High Card"], ["Paar", "Pair"], ["Zwei Paare", "Two Pair"], ["Drilling", "Three of a Kind"], ["Straße", "Straight"], ["Vierling", "Four of a Kind"], ["Tippe jetzt auf TAUSCHEN.", "Now tap SWAP."], ["Rekord: {}", "Record: {0}"], ["Chips: {}", "Chips: {0}"], ["Du hast: {}", "You have: {0}"], ["Bot hat: {}", "Bot has: {0}"], ["Bot tauscht {} Karte", "Bot swaps {0} card"], ["Bot tauscht {} Karten", "Bot swaps {0} cards"], ["Bot tauscht keine Karte", "Bot swaps no cards"], ["Markiere erst die drei Karten.", "Mark the three cards first."], ["Gleichstand – zählt für den Bot −{}", "Tie – goes to the bot −{0}"], ["Gleichstand – Einsatz zurück", "Tie – bet returned"], ["Gewonnen +{}", "Won +{0}"], ["Verloren −{}", "Lost −{0}"], ["Dein bester Stand: {} Chips. Rekord: {}.", "Your best: {0} chips. Record: {1}."], ["Willkommen bei Poker! Du spielst gegen den Bot. Jeder bekommt <b>5 Karten<\/b>, die bessere Hand gewinnt. Du startest mit <b>5 Chips<\/b>.", "Welcome to Poker! You play against the bot. Each gets <b>5 cards<\/b>, the better hand wins. You start with <b>5 chips<\/b>."], ["Zuerst wählst du deinen <b>Einsatz<\/b>. Halte die gelbe Scheibe rechts gedrückt und zieh den Finger <b>nach unten<\/b>. Stell <b>2<\/b> ein und lass los.", "First choose your <b>bet<\/b>. Hold the yellow disc on the right and slide your finger <b>down<\/b>. Set it to <b>2<\/b> and let go."], ["Du hast ein <b>Paar Könige<\/b>. Die behältst du. Tippe die <b>anderen drei Karten<\/b> an, um sie zu tauschen.", "You have a <b>pair of Kings<\/b>. Keep them. Tap the <b>other three cards<\/b> to swap them."], ["Gut! Jetzt tippe auf <b>TAUSCHEN<\/b>. Du bekommst neue Karten, danach tauscht der Bot.", "Good! Now tap <b>SWAP<\/b>. You get new cards, then the bot swaps."], ["Ein dritter König! Dein <b>Drilling<\/b> schlägt das <b>Paar<\/b> vom Bot. Gewinnst du, bekommst du deinen Einsatz dazu, verlierst du, ist er weg. Wie weit kommst du, bevor die Chips alle sind? Viel Spaß!", "A third King! Your <b>three of a kind<\/b> beats the bot's <b>pair<\/b>. If you win, you get your bet on top; if you lose, it's gone. How far can you get before your chips run out? Have fun!"], ["Die Könige behältst du lieber.", "Better keep the Kings."]];
+(function(){
+let L=null;try{L=localStorage.getItem('lang');}catch(_){}
+if(L!=='de'&&L!=='en'){const n=String((navigator.languages&&navigator.languages[0])||navigator.language||'de').toLowerCase();L=n.startsWith('de')?'de':'en';}
+window.LANG=L;document.documentElement.lang=L;
+window.T=s=>s;
+if(L!=='en')return;
+const norm=s=>String(s).replace(/\s+/g,' ').trim();
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const EX=new Map(),PT=[],tpl=document.createElement('template');
+for(const [k,v] of (window.I18N||[])){
+  if(k.includes('{}')){const parts=norm(k).split('{}');PT.push([new RegExp('^'+parts.map(esc).join('(.+?)')+'$'),v,parts.join('').length]);continue;}
+  EX.set(norm(k),v);if(k.includes('<')||k.includes('&')){tpl.innerHTML=k;EX.set(norm(tpl.innerHTML),v);EX.set(norm(tpl.content.textContent),v);}
+}
+PT.sort((a,b)=>b[2]-a[2]);
+const DEBUG=(()=>{try{return localStorage.getItem('i18n_debug')==='1';}catch(_){return false;}})();
+window.__miss=new Set();
+function tr(s,noPat){const k=norm(s);if(!k)return null;if(EX.has(k))return EX.get(k);
+  if(noPat)return null;
+  for(const [re,v] of PT){const m=k.match(re);if(m)return v.replace(/\{(\d+)\}/g,(_,i)=>{const c=m[+i+1];const t=tr(c);return t!=null?t:fixCards(c);});}
+  {const m=k.match(/^(<(\w+)[^>]*>)([^<]*)(<\/\2>)$/);if(m){const t=tr(m[3]);if(t!=null)return m[1]+t+m[4];}}
+  if(k.includes(' · ')){let ch=false;const o=k.split(' · ').map(x=>{const t=tr(x);if(t!=null){ch=true;return t;}return x;});if(ch)return o.join(' · ');}
+  return null;}
+const fixCards=s=>s.replace(/([♣♠♥♦])B(?![a-zäöüß])/g,'$1J').replace(/([♣♠♥♦])D(?![a-zäöüß])/g,'$1Q').replace(/\bB([♣♠♥♦])/g,'J$1').replace(/\bD([♣♠♥♦])/g,'Q$1');
+window.T=s=>{const t=tr(s);return t!=null?t:s;};
+const GER=/[äöüßÄÖÜ]|\b(der|die|das|und|ist|du|nicht|eine?|Karte|Karten|zieh|tippe|legt?|wirft|nimmt)\b/i;
+function doText(n){const d=n.data;if(!d.trim())return;
+  if(d==='B'||d==='D'){const p=n.parentElement;if(p&&p.closest('.card,.hc,.hcard,.c,.ci,.cc,.crd,[class*="card"]')){n.data=d==='B'?'J':'Q';}return;}
+  const t=tr(d);let out=t!=null?d.match(/^\s*/)[0]+t+d.match(/\s*$/)[0]:d;out=fixCards(out);
+  if(out!==d)n.data=out;else if(DEBUG&&t==null&&GER.test(d))window.__miss.add(norm(d));}
+function doAttr(el){for(const a of ['title','placeholder','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const t=tr(v);if(t!=null)el.setAttribute(a,t);}}}
+function doEl(el,top){if(el.nodeType===3)return doText(el);if(el.nodeType!==1)return;const tg=el.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEMPLATE')return;
+  doAttr(el);
+  if(el.firstElementChild&&inlineOnly(el)){const tl=el.textContent.length;if(tl&&tl<2000){const h=el.innerHTML;const t=tr(h,tl>400);if(t!=null&&t!==h){el.innerHTML=t;fixTree(el);return;}}}
+  for(const c of [...el.childNodes])doEl(c);}
+function fixTree(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const o=fixCards(n.data);if(o!==n.data)n.data=o;}}
+const INL=':not(b,i,span,br,small,u,em,strong,sup,sub)';const inlineOnly=el=>!el.querySelector(INL);
+let busy=false;
+const mo=new MutationObserver(recs=>{if(busy)return;busy=true;try{
+  for(const r of recs){
+    if(r.type==='characterData'){doText(r.target);continue;}
+    const t=r.target;
+    if(t.nodeType===1&&t.firstElementChild&&t.textContent.length<400&&inlineOnly(t)){const h=t.innerHTML,v=tr(h);if(v!=null&&v!==h){t.innerHTML=v;fixTree(t);continue;}}
+    for(const n of r.addedNodes)if(n.isConnected)doEl(n);
+  }}finally{mo.takeRecords();busy=false;}});
+function start(){busy=true;doEl(document.body);if(document.title){const t=tr(document.title);if(t)document.title=t;}busy=false;
+  mo.observe(document.body,{subtree:true,childList:true,characterData:true});}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+</body></html>

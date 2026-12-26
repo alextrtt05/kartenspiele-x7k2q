@@ -388,4 +388,54 @@ function tutStart(){Object.assign(CFG,{ac:false,ten:false,bb:false,dp:true,round
   if(sv&&sv.S){S=sv.S;if(!S.scores){S.scores=[0,0,0,0];S.round=1;S.first=0;}if(!S.out)S.out=[];LACKS=(sv.L||[[],[],[],[]]).map(a=>new Set(a));
     if(S.between){S.round++;startRound();}else{render();turnLoop();}}else start();})();
 addEventListener('resize',()=>{if(S)render();});
-</script></body></html>
+</script><script>window.I18N=[["Rommé", "Rummy"], ["Offiziersskat", "Officer's Skat"], ["Präsident", "President"], ["Solitär", "Solitaire"], ["Leicht", "Easy"], ["Mittel", "Medium"], ["Schwer", "Hard"], ["leicht", "easy"], ["mittel", "medium"], ["schwer", "hard"], ["Schwierigkeit", "Difficulty"], ["Regeln", "Rules"], ["Einstellungen", "Settings"], ["Erweiterte Einstellungen", "Advanced settings"], ["Tutorial beenden", "End tutorial"], ["Weiter", "Next"], ["Fertig", "Done"], ["Menü", "Menu"], ["Weiterspielen", "Keep playing"], ["Neues Spiel", "New game"], ["Nächste Runde", "Next round"], ["Nächstes Spiel", "Next game"], ["Schließen", "Close"], ["Zurück", "Undo"], ["Du", "You"], ["West", "West"], ["Nord", "North"], ["Ost", "East"], ["Süd", "South"], ["Bot", "Bot"], ["Joker", "Joker"], ["Karten", "Cards"], ["Punkte", "Points"], ["Punkt", "point"], ["Runde", "Round"], ["Runden", "Rounds"], ["Spiel", "Game"], ["Spiele", "Games"], ["Ziehen", "Drag"], ["Antippen", "Tap"], ["Knopf", "Button"], ["Doppeltipp", "Double tap"], ["Auswählen", "Select"], ["weniger", "less"], ["mehr", "more"], ["Du bist nicht dran.", "It's not your turn."], ["Du bist dran", "Your turn"], ["{} ist dran", "{0}'s turn"], ["Lies erst den Hinweis.", "Read the hint first."], ["Nimm die Karte aus dem Hinweis.", "Take the card from the hint."], ["Unentschieden", "Draw"], ["Ziel", "Goal"], ["Karten legen", "Playing cards"], ["Bedienung", "Controls"], ["Gewinnen", "Winning"], ["Ablauf", "How it works"], ["Stapel", "Stock"], ["Tutorial", "Tutorial"], ["Spielen", "Playing"], ["Karte hier ablegen", "Drop card here"], ["Zug {}", "Turn {0}"], ["Du: {} Pkt", "You: {0} pts"], ["{}: {} Pkt", "{0}: {1} pts"], ["Du {} : {} Bot", "You {0} : {1} Bot"], ["Runde {}/{}", "Round {0}/{1}"], ["Spiel {}/{}", "Game {0}/{1}"], ["B", "J"], ["D", "Q"], ["Richtung ↺", "Direction ↺"], ["Richtung ↻", "Direction ↻"], ["Aussetzen!", "Skipped!"], ["Mau!", "Mau!"], ["Welche Farbe wünschst du dir?", "Which suit do you want?"], ["Zum Mau-Mau-Menü", "To Mau Mau menu"], ["Das Spiel wird gespeichert und kann im Mau-Mau-Menü fortgesetzt werden.", "The game is saved and can be continued from the Mau Mau menu."], ["Stapel neu gemischt", "Stock reshuffled"], ["{} Karten", "{0} cards"], ["1 Karte", "1 card"], ["Wunsch: {}", "Wish: {0}"], ["Runde {}", "Round {0}"], ["Ich wünsche mir {}", "I wish for {0}"], ["Mau vergessen! +1 Karte", "Forgot Mau! +1 card"], ["Mau Mau! {}. Platz", "Mau Mau! {0}. place"], ["Richtungswechsel", "Reverse direction"], ["Setzt aus", "Skipped"], ["Zieht {}", "Draws {0}"], ["Du setzt aus", "You're skipped"], ["Aussetzen", "Skip"], ["Lies erst den Hinweis im Kasten.", "Read the hint in the box first."], ["Du setzt aus. Nur ein Ass wehrt das ab.", "You're skipped. Only an Ace blocks that."], ["Du darfst jetzt nur die gezogene Karte legen.", "You may only play the card you drew."], ["Leg eine 7 oder zieh {} Karten.", "Play a 7 or draw {0} cards."], ["Bube auf Bube geht nicht.", "Jack on Jack isn't allowed."], ["Gewünscht ist {}.", "{0} was wished for."], ["Die Karte passt nicht.", "That card doesn't fit."], ["Im Tutorial legst du jetzt eine Karte.", "In the tutorial you play a card now."], ["Leg ein Ass oder tippe auf „Aussetzen“.", "Play an Ace or tap “Skip”."], ["Du bist {}. – Runde {}", "You are {0}. – Round {1}"], ["🏆 Du hast das Spiel gewonnen!", "🏆 You won the game!"], ["{} hat das Spiel gewonnen", "{0} won the game"], ["Platz 1 = 3 Punkte, 2 = 2, 3 = 1, 4 = 0. Die meisten Punkte gewinnen.", "Place 1 = 3 points, 2 = 2, 3 = 1, 4 = 0. Most points wins."], ["Du fängst an", "You start"], ["{} fängt an", "{0} starts"], ["Tippe sie an.", "Tap it."], ["Zieh sie auf den Ablagestapel.", "Drag it onto the discard pile."], ["Tippe zweimal schnell auf den Bildschirm.", "Tap the screen twice quickly."], ["Tippe auf den roten Knopf „Mau!“.", "Tap the red “Mau!” button."], ["Willkommen bei Mau Mau! Ziel: Als Erster alle Karten loswerden. Deine Karten liegen unten, die Bots West, Nord und Ost sitzen am Rand.", "Welcome to Mau Mau! Goal: be the first to get rid of all your cards. Your cards are at the bottom, the bots West, North and East sit around the edge."], ["Auf den Ablagestapel darf eine Karte mit gleicher <b>Farbe<\/b> oder gleichem <b>Wert<\/b>. Auf die ♥9 passt dein <b>♥K<\/b>. {}", "You may play a card of the same <b>suit<\/b> or the same <b>rank<\/b> onto the discard pile. Your <b>♥K<\/b> fits on the ♥9. {0}"], ["Ost hat eine <b>7<\/b> gelegt: Eigentlich musst du jetzt 2 Karten ziehen. Aber mit einer eigenen 7 kannst du kontern, dann muss West 4 ziehen! Leg deine <b>♥7<\/b>.", "East played a <b>7<\/b>: normally you'd have to draw 2 cards now. But you can counter with your own 7, then West has to draw 4! Play your <b>♥7<\/b>."], ["Ein <b>Ass<\/b> lässt den Nächsten aussetzen. Leg dein <b>♦A<\/b> auf die ♦10, dann ist West nicht dran.", "An <b>Ace<\/b> skips the next player. Play your <b>♦A<\/b> on the ♦10, then West misses a turn."], ["Leg die <b>♣9<\/b> auf den ♣K. Achtung: Danach hast du nur noch eine Karte!", "Play the <b>♣9<\/b> on the ♣K. Careful: after that you'll have only one card left!"], ["Jetzt schnell <b>Mau<\/b> sagen! {} Im echten Spiel hast du nur kurz Zeit, sonst gibt es 1 Strafkarte.", "Now quickly say <b>Mau<\/b>! {0} In a real game you only have a moment, otherwise you get 1 penalty card."], ["Der <b>Bube<\/b> passt auf alles (nur nicht auf einen Buben). Leg deinen <b>♠B<\/b> und wünsch dir eine Farbe.", "The <b>Jack<\/b> fits on anything (except another Jack). Play your <b>♠J<\/b> and choose a suit."], ["Mau Mau! Du bist fertig. Die anderen spielen weiter, bis drei fertig sind: Platz 1 bekommt 3 Punkte, dann 2, 1 und 0. Kannst du mal nicht legen, tippst du auf den Stapel und ziehst eine Karte. Viel Spaß!", "Mau Mau! You're out. The others play on until three are out: 1st place gets 3 points, then 2, 1 and 0. If you can't play, tap the stock and draw a card. Have fun!"], ["{}. Platz", "{0}. place"]];
+(function(){
+let L=null;try{L=localStorage.getItem('lang');}catch(_){}
+if(L!=='de'&&L!=='en'){const n=String((navigator.languages&&navigator.languages[0])||navigator.language||'de').toLowerCase();L=n.startsWith('de')?'de':'en';}
+window.LANG=L;document.documentElement.lang=L;
+window.T=s=>s;
+if(L!=='en')return;
+const norm=s=>String(s).replace(/\s+/g,' ').trim();
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const EX=new Map(),PT=[],tpl=document.createElement('template');
+for(const [k,v] of (window.I18N||[])){
+  if(k.includes('{}')){const parts=norm(k).split('{}');PT.push([new RegExp('^'+parts.map(esc).join('(.+?)')+'$'),v,parts.join('').length]);continue;}
+  EX.set(norm(k),v);if(k.includes('<')||k.includes('&')){tpl.innerHTML=k;EX.set(norm(tpl.innerHTML),v);EX.set(norm(tpl.content.textContent),v);}
+}
+PT.sort((a,b)=>b[2]-a[2]);
+const DEBUG=(()=>{try{return localStorage.getItem('i18n_debug')==='1';}catch(_){return false;}})();
+window.__miss=new Set();
+function tr(s,noPat){const k=norm(s);if(!k)return null;if(EX.has(k))return EX.get(k);
+  if(noPat)return null;
+  for(const [re,v] of PT){const m=k.match(re);if(m)return v.replace(/\{(\d+)\}/g,(_,i)=>{const c=m[+i+1];const t=tr(c);return t!=null?t:fixCards(c);});}
+  {const m=k.match(/^(<(\w+)[^>]*>)([^<]*)(<\/\2>)$/);if(m){const t=tr(m[3]);if(t!=null)return m[1]+t+m[4];}}
+  if(k.includes(' · ')){let ch=false;const o=k.split(' · ').map(x=>{const t=tr(x);if(t!=null){ch=true;return t;}return x;});if(ch)return o.join(' · ');}
+  return null;}
+const fixCards=s=>s.replace(/([♣♠♥♦])B(?![a-zäöüß])/g,'$1J').replace(/([♣♠♥♦])D(?![a-zäöüß])/g,'$1Q').replace(/\bB([♣♠♥♦])/g,'J$1').replace(/\bD([♣♠♥♦])/g,'Q$1');
+window.T=s=>{const t=tr(s);return t!=null?t:s;};
+const GER=/[äöüßÄÖÜ]|\b(der|die|das|und|ist|du|nicht|eine?|Karte|Karten|zieh|tippe|legt?|wirft|nimmt)\b/i;
+function doText(n){const d=n.data;if(!d.trim())return;
+  if(d==='B'||d==='D'){const p=n.parentElement;if(p&&p.closest('.card,.hc,.hcard,.c,.ci,.cc,.crd,[class*="card"]')){n.data=d==='B'?'J':'Q';}return;}
+  const t=tr(d);let out=t!=null?d.match(/^\s*/)[0]+t+d.match(/\s*$/)[0]:d;out=fixCards(out);
+  if(out!==d)n.data=out;else if(DEBUG&&t==null&&GER.test(d))window.__miss.add(norm(d));}
+function doAttr(el){for(const a of ['title','placeholder','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const t=tr(v);if(t!=null)el.setAttribute(a,t);}}}
+function doEl(el,top){if(el.nodeType===3)return doText(el);if(el.nodeType!==1)return;const tg=el.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEMPLATE')return;
+  doAttr(el);
+  if(el.firstElementChild&&inlineOnly(el)){const tl=el.textContent.length;if(tl&&tl<2000){const h=el.innerHTML;const t=tr(h,tl>400);if(t!=null&&t!==h){el.innerHTML=t;fixTree(el);return;}}}
+  for(const c of [...el.childNodes])doEl(c);}
+function fixTree(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const o=fixCards(n.data);if(o!==n.data)n.data=o;}}
+const INL=':not(b,i,span,br,small,u,em,strong,sup,sub)';const inlineOnly=el=>!el.querySelector(INL);
+let busy=false;
+const mo=new MutationObserver(recs=>{if(busy)return;busy=true;try{
+  for(const r of recs){
+    if(r.type==='characterData'){doText(r.target);continue;}
+    const t=r.target;
+    if(t.nodeType===1&&t.firstElementChild&&t.textContent.length<400&&inlineOnly(t)){const h=t.innerHTML,v=tr(h);if(v!=null&&v!==h){t.innerHTML=v;fixTree(t);continue;}}
+    for(const n of r.addedNodes)if(n.isConnected)doEl(n);
+  }}finally{mo.takeRecords();busy=false;}});
+function start(){busy=true;doEl(document.body);if(document.title){const t=tr(document.title);if(t)document.title=t;}busy=false;
+  mo.observe(document.body,{subtree:true,childList:true,characterData:true});}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+</body></html>
