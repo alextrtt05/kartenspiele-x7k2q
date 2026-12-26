@@ -228,6 +228,8 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .hub .big.main{background:var(--acc);border-color:var(--acc);color:#1e3d2a;box-shadow:0 4px 0 #0007}
 .hub .big.main:not(:disabled):active{box-shadow:0 1px 0 #0007}
 .lvl .dot{top:13px;width:8px;height:8px;margin-left:-4px}
+.volrow{display:flex;justify-content:space-between;align-items:baseline}
+#musPct{color:#ffd54a;font-size:15px;min-width:48px;text-align:right}
 #musVol{width:100%;accent-color:#ffd54a;height:28px;margin:4px 0 8px}
 </style></head><body>
 <div class="scr on" id="scrHome"><div class="hdr homehdr"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
@@ -433,7 +435,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="btns"><button class="ib" id="bAdvClose">Fertig</button></div></div></div>
 <div class="ov" id="ovSet"><div class="box"><h2>Einstellungen</h2>
  <div class="optrow"><span>Musik</span><button class="sw on" id="musSw" role="switch"><i></i></button></div>
- <div class="optl">Lautstärke</div>
+ <div class="optl volrow"><span>Lautstärke</span><b id="musPct">30 %</b></div>
  <input type="range" id="musVol" min="0" max="100" step="5" value="30">
  <div class="btns"><button class="ib" id="bSetClose">Fertig</button></div></div></div>
 <div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Rommé-Menü fortgesetzt werden.</p>
@@ -1706,9 +1708,9 @@ const MUS=(()=>{let o={on:true,vol:0.3};try{Object.assign(o,JSON.parse(localStor
   return{get cur(){return cur;},get state(){return ctx&&ctx.state;},get on(){return o.on;},get vol(){return o.vol;},
     setOn(v){o.on=v;save();if(!ctx){if(v)unlock();return;}if(v){ctx.resume();update();}else ctx.suspend();},
     setVol(v){o.vol=v;save();if(master)master.gain.setTargetAtTime(v,ctx.currentTime,0.05);}};})();
-$('bSettings').onclick=()=>{$('musSw').classList.toggle('on',MUS.on);$('musVol').value=Math.round(MUS.vol*100);$('ovSet').classList.add('on');};
+$('bSettings').onclick=()=>{$('musSw').classList.toggle('on',MUS.on);$('musVol').value=Math.round(MUS.vol*100);$('musPct').textContent=Math.round(MUS.vol*100)+' %';$('ovSet').classList.add('on');};
 $('musSw').onclick=()=>{MUS.setOn(!MUS.on);$('musSw').classList.toggle('on',MUS.on);};
-$('musVol').oninput=e=>MUS.setVol(e.target.value/100);
+$('musVol').oninput=e=>{MUS.setVol(e.target.value/100);$('musPct').textContent=e.target.value+' %';};
 $('bSetClose').onclick=()=>$('ovSet').classList.remove('on');
 
 {const b=$('bLang');const cur=()=>{if(window.LANG)return window.LANG;let L=null;try{L=localStorage.getItem('lang');}catch(_){}if(L==='de'||L==='en')return L;return String((navigator.languages&&navigator.languages[0])||navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';};const lab=()=>{b.textContent=cur()==='en'?'🇬🇧 EN':'🇩🇪 DE';};
