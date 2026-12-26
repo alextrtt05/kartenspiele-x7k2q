@@ -1,6 +1,6 @@
-// Kartenspiele – Service Worker (Version 82247e8423)
+// Kartenspiele – Service Worker (Version 161d6c670c)
 // Online: immer die neueste Version laden; offline: gespeicherte Version nutzen
-const CACHE='kartenspiele-82247e8423';
+const CACHE='kartenspiele-161d6c670c';
 const FILES=['./','index.html','offiziersskat.html','patience.html','maumau.html','praesident.html','solitaer.html','poker.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','music/akkordeon.mp3','music/klarinette.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
