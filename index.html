@@ -1686,5 +1686,24 @@ $('bRules2').onclick=()=>{ov('ovMenu',false);ov('scrRules',true);$('scrRules').s
 $('bRulesClose').onclick=()=>ov('scrRules',false);
 $('bAdv').onclick=()=>ov('ovAdv',true);$('bAdvClose').onclick=()=>ov('ovAdv',false);
 $('bToMenu').onclick=()=>{$('ovMenu').classList.remove('on');if(TUT){tutExit();return;}saveGame();openRommeMenu();};
+
+// ---------- Zurück-Geste: eine Ebene zurück ----------
+{const WR=['skWrap','patWrap','mmWrap','prWrap','solWrap','pkWrap'];
+ const openWrap=()=>WR.map(id=>$(id)).find(w=>w.classList.contains('on'));
+ const openOv=()=>[...document.querySelectorAll('.ov.on')].pop();
+ const openRules=()=>[...document.querySelectorAll('.scr.on')].find(e=>/Rules$/.test(e.id));
+ const hubOn=()=>[...document.querySelectorAll('.scr.on')].find(e=>!/Rules$/.test(e.id));
+ // Tiefe > 0: es gibt etwas, wohin man zurück kann
+ const deep=()=>!!(openWrap()||openOv()||openRules()||!hubOn()||hubOn().id!=='scrHome');
+ function back(){const w=openWrap();
+   if(w){const f=w.querySelector('iframe');try{const d=f.contentDocument,o=d&&[...d.querySelectorAll('.ov.show')].pop();
+       if(o){o.classList.remove('show');return;}f.contentWindow.exitToMenu();}catch(_){w.classList.remove('on');w.innerHTML='';}return;}
+   const o=openOv();if(o){o.classList.remove('on');return;}
+   const r=openRules();if(r){r.classList.remove('on');return;}
+   const h=hubOn();if(!h){$('bToMenu').onclick();return;}// Rommé läuft
+   if(h.id!=='scrHome')showScr('scrHome');}
+ let guard=false;const arm=()=>{if(!guard&&deep()){history.pushState({kb:1},'');guard=true;}};
+ addEventListener('popstate',()=>{if(!guard)return;guard=false;back();setTimeout(arm,50);});
+ new MutationObserver(()=>arm()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});}
 </script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
