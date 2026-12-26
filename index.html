@@ -212,7 +212,10 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .hcard .cc{position:absolute;right:9px;bottom:7px;font-size:50px;line-height:1}
 .htitle{position:relative;z-index:5;font-size:40px;font-weight:bold;color:var(--acc);text-shadow:0 3px 0 #0006;text-align:center}
 .hsub{position:relative;z-index:5;font-size:15px;color:#cfe;margin-top:-8px;text-align:center}
-.hstats{position:relative;z-index:5;background:#16271d;border:1px solid #2e5e3e;border-radius:12px;padding:8px 14px;font-size:14px;color:#cfe;text-align:center}
+.hstats{position:relative;z-index:5;display:flex;gap:10px;justify-content:center}
+.hstats>div{background:#16271d;border:1px solid #2e5e3e;border-radius:12px;padding:8px 14px;text-align:center;min-width:92px}
+.hstats b{display:block;font-size:20px;color:#fff}
+.hstats small{font-size:12px;color:#9bb}
 .hstats:empty{display:none}
 .hctrl{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
 .hctrl .lvl{margin:0}
@@ -237,7 +240,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="tile soon"><span class="ico">➕</span><span><b>Weitere Spiele</b><br><small>kommen bald</small></span></div>
 </div>
 <div class="scr hub" id="scrRomme" style="--acc:#ffd54a"><div class="hdr"><button class="ib" id="bHome">‹</button></div>
- <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["J", 4], ["7", 2], ["8", 2], ["9", 2], ["J", 4]]'></div><div class="htitle">Rommé</div><div class="hsub">gegen 3 Bots</div></div>
+ <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["J", 4], ["7", 2], ["8", 2], ["9", 2], ["J", 4]]'></div><div class="htitle">Rommé</div><div class="hsub">gegen 3 Bots</div><div class="hstats" id="rmStats"></div></div>
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="lvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="lvlTrk"><div class="bar"></div><div class="fill" id="lvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="lvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
@@ -262,7 +265,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 <div id="coach"><div id="coachTxt"></div><div class="cbtns"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 <div id="ghost"></div><div id="toast"></div>
 <div class="scr hub" id="scrSk" style="--acc:#ff8a65"><div class="hdr"><button class="ib" id="skHome">‹</button></div>
- <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["B", 0], ["B", 1], ["B", 2], ["B", 3]]'></div><div class="htitle">Offiziersskat</div><div class="hsub">1 gegen 1</div></div>
+ <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["B", 0], ["B", 1], ["B", 2], ["B", 3]]'></div><div class="htitle">Offiziersskat</div><div class="hsub">1 gegen 1</div><div class="hstats" id="skStats"></div></div>
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="skLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="skLvlTrk"><div class="bar"></div><div class="fill" id="skLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="skLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
@@ -308,7 +311,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="btns"><button class="ib" id="patAdvClose">Fertig</button></div></div></div>
 <div id="patWrap"></div>
 <div class="scr hub" id="scrMm" style="--acc:#4fc3f7"><div class="hdr"><button class="ib" id="mmHome">‹</button></div>
- <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["7", 2], ["8", 2], ["B", 1], ["A", 3]]'></div><div class="htitle">Mau Mau</div><div class="hsub">gegen 3 Bots</div></div>
+ <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["7", 2], ["8", 2], ["B", 1], ["A", 3]]'></div><div class="htitle">Mau Mau</div><div class="hsub">gegen 3 Bots</div><div class="hstats" id="mmStats"></div></div>
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="mmLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="mmLvlTrk"><div class="bar"></div><div class="fill" id="mmLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="mmLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
@@ -338,7 +341,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="btns"><button class="ib" id="mmAdvClose">Fertig</button></div></div></div>
 <div id="mmWrap"></div>
 <div class="scr hub" id="scrPr" style="--acc:#ce93d8"><div class="hdr"><button class="ib" id="prHome">‹</button></div>
- <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["2", 0], ["2", 1], ["2", 2], ["2", 3], ["J", 4]]'></div><div class="htitle">Präsident</div><div class="hsub">gegen 3 Bots</div></div>
+ <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["2", 0], ["2", 1], ["2", 2], ["2", 3], ["J", 4]]'></div><div class="htitle">Präsident</div><div class="hsub">gegen 3 Bots</div><div class="hstats" id="prStats"></div></div>
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="prLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="prLvlTrk"><div class="bar"></div><div class="fill" id="prLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="prLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
@@ -369,7 +372,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="btns"><button class="ib" id="prAdvClose">Fertig</button></div></div></div>
 <div id="prWrap"></div>
 <div class="scr hub" id="scrSol" style="--acc:#90caf9"><div class="hdr"><button class="ib" id="solHome">‹</button></div>
- <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["K", 0], ["D", 2], ["B", 1], ["10", 3]]'></div><div class="htitle">Solitär</div><div class="hsub">klassisch (Klondike)</div></div>
+ <div class="hstage"><div class="hglow"></div><div class="hfan" data-fan='[["K", 0], ["D", 2], ["B", 1], ["10", 3]]'></div><div class="htitle">Solitär</div><div class="hsub">klassisch (Klondike)</div><div class="hstats" id="solStats"></div></div>
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="solLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="solLvlTrk"><div class="bar"></div><div class="fill" id="solLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="solLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div><p id="solLvTxt" class="lvtxt"></p>
@@ -1485,7 +1488,7 @@ function hubFan(sc){const f=sc.querySelector('.hfan');if(!f)return;const SU=['�
     requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.transform=`rotate(${a}deg) translateY(${Math.abs(a)*0.5}px)`));
     const rr=a*Math.PI/180;for(const dx of[-48,48])drop=Math.max(drop,dx*Math.sin(rr)-28*Math.cos(rr)+28+Math.abs(a)*0.5);});
   f.style.marginBottom=drop+'px';}
-function showScr(id){for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr','scrSol','scrPk']){const e=$(s),was=e.classList.contains('on');e.classList.toggle('on',s===id);if(s===id&&!was)hubFan(e);}}
+function showScr(id){if(typeof hubStats==='function')try{hubStats();}catch(_){}for(const s of ['scrHome','scrRomme','scrSk','scrPat','scrMm','scrPr','scrSol','scrPk']){const e=$(s),was=e.classList.contains('on');e.classList.toggle('on',s===id);if(s===id&&!was)hubFan(e);}}
 function openRommeMenu(){clearTimeout(timer);klopfOpen=false;$('bResume').disabled=!hasSave();showScr('scrRomme');}
 function applySettings(){G.firstTurnRule=false;G.roundsLimit=+$('nRounds').value||0;}
 
@@ -1534,7 +1537,7 @@ $('patMSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{PATC.m=b.datas
 $('patAdvBtn').onclick=()=>{patDrawAdv();$('ovPatAdv').classList.add('on');};$('patAdvClose').onclick=()=>$('ovPatAdv').classList.remove('on');
 $('patRulesBtn').onclick=()=>{$('scrPatRules').classList.add('on');$('scrPatRules').scrollTop=0;};$('patRulesClose').onclick=()=>$('scrPatRules').classList.remove('on');
 function openPatMenu(){$('patResume').disabled=!patHasSave();let st={g:0,w:0};try{Object.assign(st,JSON.parse(localStorage.getItem('pat_stats')||'{}'));}catch(_){}
-  $('patStats').textContent=st.g?`Gespielt: ${st.g} · Gewonnen: ${st.w}`:'Noch kein Spiel gespielt';showScr('scrPat');}
+  $('patStats').innerHTML=statBoxes([[st.g,'gespielt'],[st.w,'gewonnen']]);showScr('scrPat');}
 $('tPat').onclick=openPatMenu;$('patHome').onclick=()=>showScr('scrHome');
 function patOpenGame(resume){patSave();const w=$('patWrap');w.innerHTML=`<iframe src="patience.html${resume?'?resume=1':''}" title="Patience"></iframe>`;w.classList.add('on');}
 $('patNew').onclick=()=>{try{localStorage.removeItem('pat_save');}catch(_){}patOpenGame(false);};
@@ -1651,7 +1654,7 @@ function pkSetLv(i){PKC.level=LV[i];pkSave();pkAnimTo(i);}
   document.querySelectorAll('#pkLvl .marks span').forEach(s=>s.addEventListener('click',()=>pkSetLv(+s.dataset.v)));}
 pkDrawLv();
 $('pkRulesBtn').onclick=()=>{$('scrPkRules').classList.add('on');$('scrPkRules').scrollTop=0;};$('pkRulesClose').onclick=()=>$('scrPkRules').classList.remove('on');
-function openPkMenu(){$('pkResume').disabled=!pkHasSave();let r=0;try{r=+localStorage.getItem('pk_rec')||0;}catch(_){}$('pkRec').textContent=r?`Rekord: ${r} Chips`:'';showScr('scrPk');}
+function openPkMenu(){$('pkResume').disabled=!pkHasSave();let r=0;try{r=+localStorage.getItem('pk_rec')||0;}catch(_){}hubStats();showScr('scrPk');}
 $('tPk').onclick=openPkMenu;$('pkHome').onclick=()=>showScr('scrHome');
 function pkOpenGame(resume){pkSave();const w=$('pkWrap');w.innerHTML=`<iframe src="poker.html${resume?'?resume=1':''}" title="Poker"></iframe>`;w.classList.add('on');}
 $('pkTut').onclick=()=>{pkSave();const w=$('pkWrap');w.innerHTML='<iframe src="poker.html?tutorial=1" title="Poker Tutorial"></iframe>';w.classList.add('on');};
@@ -1687,6 +1690,22 @@ $('bRulesClose').onclick=()=>ov('scrRules',false);
 $('bAdv').onclick=()=>ov('ovAdv',true);$('bAdvClose').onclick=()=>ov('ovAdv',false);
 $('bToMenu').onclick=()=>{$('ovMenu').classList.remove('on');if(TUT){tutExit();return;}saveGame();openRommeMenu();};
 
+
+// ---------- Statistik je Schwierigkeit ----------
+try{const old=localStorage.getItem('pk_rec');if(old&&!localStorage.getItem('pk_rec_mittel'))localStorage.setItem('pk_rec_mittel',old);localStorage.removeItem('pk_rec');}catch(_){}
+const statBoxes=a=>a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+const stGet=(k,lv)=>{try{return Object.assign({g:0,w:0},JSON.parse(localStorage.getItem('st_'+k+'_'+lv)||'{}'));}catch(_){return{g:0,w:0};}};
+const stAddM=(k,lv,w)=>{const o=stGet(k,lv);o.g++;if(w)o.w++;try{localStorage.setItem('st_'+k+'_'+lv,JSON.stringify(o));}catch(_){}};
+function hubStats(){const box=(id,k,lv,wl,gl)=>{const o=stGet(k,lv);$(id).innerHTML=statBoxes([[o.g,gl||'gespielt'],[o.w,wl||'gewonnen']]);};
+  box('rmStats','romme',LV[lvlIdx],'gewonnen','Runden');box('skStats','sk',SKC.level,'gewonnen','Spiele');box('mmStats','mm',MMC.level,'gewonnen','Runden');
+  box('prStats','pr',PRC.level,'× Präsident','Runden');box('solStats','sol',SOLC.level,'gelöst','Spiele');
+  let rec=0;try{rec=+localStorage.getItem('pk_rec_'+PKC.level)||0;}catch(_){}$('pkRec').innerHTML=statBoxes([[rec,'Rekord (Chips)']]);}
+for(const n of ['setLevel','skSet','mmSetLv','prSetLv','solSetLv','pkSetLv']){const f=window[n];window[n]=function(...a){const r=f.apply(this,a);hubStats();return r;};}
+// Rommé: jede beendete Runde zählen (nicht im Tutorial)
+{const er=endRound,ed=endRoundDraw;
+ endRound=function(w){er(w);const H=humanP();if(H&&!TUT)stAddM('romme',BOT_LEVEL,w===H);};
+ endRoundDraw=function(){ed();if(humanP()&&!TUT)stAddM('romme',BOT_LEVEL,false);};}
+hubStats();
 // ---------- Zurück-Geste: eine Ebene zurück ----------
 {const WR=['skWrap','patWrap','mmWrap','prWrap','solWrap','pkWrap'];
  const openWrap=()=>WR.map(id=>$(id)).find(w=>w.classList.contains('on'));

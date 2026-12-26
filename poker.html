@@ -90,7 +90,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let S=null,REC=0,LEVEL='mittel',RISKY=false;try{const o=JSON.parse(localStorage.getItem('pk_set')||'{}');LEVEL=o.level||'mittel';RISKY=!!o.risk;}catch(_){}
 const TUT=/tutorial=1/.test(location.search);if(TUT)LEVEL='leicht';
 const RISK=()=>LEVEL==='schwer'?2:1;const savePk=()=>{try{localStorage.setItem('pk_set',JSON.stringify({level:LEVEL,risk:RISKY}));}catch(_){}};
-try{REC=+localStorage.getItem('pk_rec')||0;}catch(_){}
+const RK=()=>'pk_rec_'+LEVEL;try{const old=localStorage.getItem('pk_rec');if(old&&!localStorage.getItem('pk_rec_mittel'))localStorage.setItem('pk_rec_mittel',old);localStorage.removeItem('pk_rec');REC=+localStorage.getItem(RK())||0;}catch(_){}
 
 // ---------- Handbewertung: [Rang, Tiebreaker...] ----------
 function evalHand(h){const v=h.map(c=>c.r).sort((a,b)=>b-a),cnt={};for(const x of v)cnt[x]=(cnt[x]||0)+1;
@@ -171,7 +171,7 @@ async function go(){if(S.phase==='done'){if(S.chips<=0)return;return deal();}if(
   else if(LEVEL!=='leicht'){S.chips=Math.max(0,S.chips-S.bet*RISK());$('result').innerHTML=`<span style="color:#ff8a80">Gleichstand – zählt für den Bot −${S.bet*RISK()}</span>`;}
   else $('result').textContent='Unentschieden';
   if(TUT){render();setTimeout(()=>{tStep++;tutShow();},1600);return;}
-  S.best=Math.max(S.best,S.chips);if(S.best>REC){REC=S.best;try{localStorage.setItem('pk_rec',REC);}catch(_){}}
+  S.best=Math.max(S.best,S.chips);if(S.best>REC){REC=S.best;try{localStorage.setItem(RK(),REC);}catch(_){}}
   if(S.chips>0)save();else clearSave();
   render();if(S.chips<=0)setTimeout(()=>{$('overTxt').textContent=`Dein bester Stand: ${S.best} Chips. Rekord: ${REC}.`;$('ovOver').classList.add('show');},1200);}
 $('bGo').onclick=go;

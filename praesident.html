@@ -428,7 +428,8 @@ HW.addEventListener('pointerup',endDrag);HW.addEventListener('pointercancel',end
 
 // ---------- Rundenende, Tausch, Punkte ----------
 const PL=[3,2,1,0];
-function end(){const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
+const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
+function end(){if(!TUT)stAdd('pr',CFG.level,S.out[0]===0);const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
   const NR=+CFG.rounds||0,last=NR&&S.round>=NR;let pod='';
   $('endTitle').innerHTML=`<h2 style="text-align:center">Runde ${S.round}${NR?'/'+NR:''}: Du bist ${TITLE[S.out.indexOf(0)]}</h2>`;
   if(last){const ord=[0,1,2,3].sort((a,b)=>S.scores[b]-S.scores[a]),nm=p=>p===0?'Du':NAMES[p];

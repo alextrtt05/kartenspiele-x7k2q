@@ -392,7 +392,8 @@ function clearSave(){try{localStorage.removeItem('sk_save');}catch(_){}}
 function exitToMenu(){if(S&&!seriesOver&&!TUT)save(S.tricks>=16);
   if(window.parent!==window)window.parent.postMessage({sk:'exit'},'*');else location.reload();}
 let seriesOver=false;
-function endGame(){const w=winnerOf(S);score[w]++;render();setTimeout(renderStacks,60);$('coach').classList.remove('on');
+const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
+function endGame(){const w=winnerOf(S);score[w]++;if(!TUT)stAdd('sk',LV,w===0);render();setTimeout(renderStacks,60);$('coach').classList.remove('on');
   if(TUT){seriesOver=true;}else if(NG&&gameNo>=NG){seriesOver=true;clearSave();}else save(true);const me=S.aug[0],bot=S.aug[1];
   const declTxt=S.decl===HUMAN?'Du warst Ansager':'Der Bot war Ansager';
   $('endTitle').textContent=w===HUMAN?'Spiel gewonnen! 🎉':'Spiel verloren';

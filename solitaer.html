@@ -147,7 +147,7 @@ function tryMove(pk,tg){if(!tg)return false;const c=pk.cards[0];
   push();const a=srcArr(pk.from);a.splice(a.length-pk.cards.length,pk.cards.length);
   (tg.kind==='f'?G.found[tg.i]:G.tab[tg.i]).push(...pk.cards);flipTops();moves++;render();flip(bf);
   if(TUT)setTimeout(tutNext,260);
-  if(won()){clearSave();}if(won())setTimeout(()=>{$('winTxt').textContent=`In ${moves} Zügen gelöst.`;$('ovWin').classList.add('show');},400);return true;}
+  if(won()){clearSave();if(!TUT)stAdd('sol',CFG.level,2);}if(won())setTimeout(()=>{$('winTxt').textContent=`In ${moves} Zügen gelöst.`;$('ovWin').classList.add('show');},400);return true;}
 T.addEventListener('pointerdown',e=>{if(!G)return;
   if(e.target.closest('#stockSlot,#stockCard')){drawStock();return;}
   const el=e.target.closest('.card');if(!el)return;const pk=pickAt(el);if(!pk)return;e.preventDefault();
@@ -174,7 +174,8 @@ function endDrag(e){if(!drag)return;const d=drag;drag=null;document.querySelecto
 T.addEventListener('pointerup',endDrag);T.addEventListener('pointercancel',endDrag);
 
 $('bUndo').onclick=()=>{if(!HIST.length||!UNDO())return;const bf=capture();G=JSON.parse(HIST.pop());moves++;render();flip(bf);};
-function start(){$('ovWin').classList.remove('show');$('ovMenu').classList.remove('show');deal();render();}
+const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
+function start(){if(!TUT)stAdd('sol',CFG.level,false);$('ovWin').classList.remove('show');$('ovMenu').classList.remove('show');deal();render();}
 $('bAgain').onclick=start;$('bWinMenu').onclick=()=>{$('ovWin').classList.remove('show');exitToMenu();};
 $('bMenu').onclick=()=>$('ovMenu').classList.add('show');$('bClose').onclick=()=>$('ovMenu').classList.remove('show');
 $('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};

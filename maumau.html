@@ -332,7 +332,8 @@ $('bPass').onclick=()=>{if(!HUMAN_CB||!(drawnOnly||S.skip))return;const cb=HUMAN
 // Punkte nach Platz: 1. = 3, 2. = 2, 3. = 1, 4. = 0
 const PL=[3,2,1,0];
 const NR=()=>+CFG.rounds||0;
-function end(){const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
+const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
+function end(){if(!TUT)stAdd('mm',CFG.level,S.out[0]===0);const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
   const last=NR()&&S.round>=NR(),myPl=S.out.indexOf(0)+1;
   $('endTitle').textContent=`Du bist ${myPl}. – Runde ${S.round}${NR()?'/'+NR():''}`;
   let pod='';const nm=p=>p===0?'Du':NAMES[p];
