@@ -434,6 +434,8 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optrow"><span>Hinweise und Meldungen anzeigen<br><small style="color:#9bb">Was du tun kannst und was gerade passiert ist</small></span><button class="sw on" id="hintsSw" role="switch"><i></i></button></div>
  <div class="btns"><button class="ib" id="bAdvClose">Fertig</button></div></div></div>
 <div class="ov" id="ovSet"><div class="box"><h2>Einstellungen</h2>
+ <div class="optl">Sprache</div>
+ <div class="seg" id="langSeg"><div class="knob"></div><button data-v="de">Deutsch</button><button data-v="en">English</button></div>
  <div class="optrow"><span>Musik</span><button class="sw on" id="musSw" role="switch"><i></i></button></div>
  <div class="optl volrow"><span>Lautstärke</span><b id="musPct">30 %</b></div>
  <input type="range" id="musVol" min="0" max="100" step="5" value="30">
@@ -1708,7 +1710,10 @@ const MUS=(()=>{let o={on:true,vol:0.3};try{Object.assign(o,JSON.parse(localStor
   return{get cur(){return cur;},get state(){return ctx&&ctx.state;},get on(){return o.on;},get vol(){return o.vol;},
     setOn(v){o.on=v;save();if(!ctx){if(v)unlock();return;}if(v){ctx.resume();update();}else ctx.suspend();},
     setVol(v){o.vol=v;save();if(master)master.gain.setTargetAtTime(v,ctx.currentTime,0.05);}};})();
-$('bSettings').onclick=()=>{$('musSw').classList.toggle('on',MUS.on);$('musVol').value=Math.round(MUS.vol*100);$('musPct').textContent=Math.round(MUS.vol*100)+' %';$('ovSet').classList.add('on');};
+function langSegDraw(){const L=(window.LANG==='en')?'en':'de',sg=$('langSeg');sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===L));sg.querySelector('.knob').style.transform=L==='en'?'translateX(100%)':'';}
+$('langSeg').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(x.dataset.v===(window.LANG==='en'?'en':'de'))return;try{localStorage.setItem('lang',x.dataset.v);}catch(_){}
+  langSegDraw.call(null);const sg=$('langSeg');sg.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));sg.querySelector('.knob').style.transform=x.dataset.v==='en'?'translateX(100%)':'';setTimeout(()=>location.reload(),300);});
+$('bSettings').onclick=()=>{langSegDraw();$('musSw').classList.toggle('on',MUS.on);$('musVol').value=Math.round(MUS.vol*100);$('musPct').textContent=Math.round(MUS.vol*100)+' %';$('ovSet').classList.add('on');};
 $('musSw').onclick=()=>{MUS.setOn(!MUS.on);$('musSw').classList.toggle('on',MUS.on);};
 $('musVol').oninput=e=>{MUS.setVol(e.target.value/100);$('musPct').textContent=e.target.value+' %';};
 $('bSetClose').onclick=()=>$('ovSet').classList.remove('on');
