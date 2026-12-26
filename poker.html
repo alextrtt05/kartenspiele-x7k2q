@@ -57,6 +57,13 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 .big{width:100%;margin-top:10px;font-size:17px;padding:12px}
 #segLv button{flex:1;background:none;border:0;color:#cfe;font:inherit;font-size:15px;padding:9px;border-radius:9px}#segLv button.on{background:#ffd54a;color:#1e3d2a;font-weight:bold}
 table.hr{width:100%;font-size:13px;border-collapse:collapse}table.hr td{padding:2px 4px;color:#dfe}table.hr td:last-child{text-align:right;color:#9bb}
+#coach{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 56px);z-index:80;background:#fffbe8;color:#1e3d2a;border:2px solid #ffd54a;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px #000a;display:none;max-width:500px;margin:0 auto}
+#coach.on{display:block}
+#coach .cb{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+#coach .cb .ib{font-size:14px;padding:7px 12px}
+#coach .cnext{margin-left:auto;background:#ffd54a;color:#1e3d2a;border-color:#c9a52c;font-weight:bold;box-shadow:0 3px 0 #9c7f1c}
+.thl{animation:thl 1s ease-in-out infinite}
+@keyframes thl{0%,100%{box-shadow:0 0 0 3px #fff}50%{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffffffaa}}
 </style></head><body>
 <div id="app">
  <div id="top"><button class="ib" id="bMenu">☰</button><div id="info"></div><div id="chips"></div></div>
@@ -69,6 +76,7 @@ table.hr{width:100%;font-size:13px;border-collapse:collapse}table.hr td{padding:
  <div class="row" id="me"></div>
 </div>
 
+<div id="coach"><div id="coachTxt"></div><div class="cb"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 <div class="ov" id="ovOver"><div class="box"><h2 style="text-align:center">Keine Chips mehr</h2><p id="overTxt" style="text-align:center"></p>
  <button class="ib big main" id="bAgain">Neues Spiel</button><button class="ib big" id="bOverMenu">Zum Poker-Menü</button></div></div>
 <div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2>
@@ -80,6 +88,7 @@ const SU=['♣','♠','♥','♦'],RN=['2','3','4','5','6','7','8','9','10','B',
 const HN=['Höchste Karte','Paar','Zwei Paare','Drilling','Straße','Flush','Full House','Vierling','Straight Flush','Royal Flush'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let S=null,REC=0,LEVEL='mittel',RISKY=false;try{const o=JSON.parse(localStorage.getItem('pk_set')||'{}');LEVEL=o.level||'mittel';RISKY=!!o.risk;}catch(_){}
+const TUT=/tutorial=1/.test(location.search);if(TUT)LEVEL='leicht';
 const RISK=()=>LEVEL==='schwer'?2:1;const savePk=()=>{try{localStorage.setItem('pk_set',JSON.stringify({level:LEVEL,risk:RISKY}));}catch(_){}};
 try{REC=+localStorage.getItem('pk_rec')||0;}catch(_){}
 
@@ -126,7 +135,7 @@ function cardEl(c,up=true){const d=document.createElement('div');if(!up){d.class
   d.className='card'+(c.s>=2?' red':'');d.innerHTML=`<div class="ci">${RN[c.r]}<span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
 function render(){const me=$('me'),bot=$('bot');me.innerHTML='';bot.innerHTML='';
   S.me.forEach((c,i)=>{const e=cardEl(c);if(S.mark.has(i))e.classList.add('mark');if(S.phase==='done'&&S.win0&&S.win0.includes(c))e.classList.add('win');
-    e.onclick=()=>{if(S.phase!=='draw')return;S.mark.has(i)?S.mark.delete(i):S.mark.add(i);render();};me.appendChild(e);});
+    e.onclick=()=>{if(S.phase!=='draw')return;if(TUT&&TS().need!=='mark'){tmsg(TS().need==='go'?'Tippe jetzt auf TAUSCHEN.':'Lies erst den Hinweis.');return;}S.mark.has(i)?S.mark.delete(i):S.mark.add(i);render();if(TUT)tutCheckMark(c);};me.appendChild(e);});
   S.bot.forEach(c=>{const e=cardEl(c,S.phase==='done');if(S.phase==='done'&&S.win1&&S.win1.includes(c))e.classList.add('win');bot.appendChild(e);});
   $('chips').textContent=`🪙 ${S.chips}`;$('info').textContent=`Rekord: ${Math.max(REC,S.best)}`;
   drawBet();
@@ -138,13 +147,13 @@ async function fly(el,from,to,ms=260){el.classList.add('fly');document.body.appe
 const deckRect=()=>{const r=$('mid').getBoundingClientRect();return{left:r.left+r.width/2-33,top:r.top+r.height/2-48,width:66,height:96};};
 
 // ---------- Ablauf ----------
-function newDeck(){const d=[];let id=0;for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({id:id++,s,r});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}return d;}
+function newDeck(){if(TUT)return tutDeck();const d=[];let id=0;for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({id:id++,s,r});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}return d;}
 async function deal(){S.deck=newDeck();S.me=[];S.bot=[];S.mark=new Set();S.botSwap=null;S.win0=S.win1=null;S.phase='busy';S.bet=Math.min(S.bet||1,S.chips);$('result').textContent='';render();
   for(let i=0;i<5;i++){S.me.push(S.deck.pop());S.bot.push(S.deck.pop());}render();
   const els=[...$('me').children,...$('bot').children];els.forEach(e=>e.style.visibility='hidden');
   for(let i=0;i<5;i++){for(const row of ['me','bot']){const e=$(row).children[i];await fly(cardEl(null,false),deckRect(),e.getBoundingClientRect(),140);e.style.visibility='';}}
-  S.phase='draw';render();}
-async function go(){if(S.phase==='done'){if(S.chips<=0)return;return deal();}if(S.phase!=='draw')return;S.phase='busy';
+  S.phase='draw';render();if(TUT)tutShow();}
+async function go(){if(S.phase==='done'){if(S.chips<=0)return;return deal();}if(S.phase!=='draw')return;if(TUT&&TS().need!=='go'){tmsg(TS().need==='mark'?'Markiere erst die drei Karten.':'Lies erst den Hinweis.');return;}if(TUT)$('coach').classList.remove('on'),tutHl(true);S.phase='busy';
   // deine Karten tauschen
   const idx=[...S.mark].sort((a,b)=>a-b);S.kept=S.me.filter((c,i)=>!S.mark.has(i));S.unseen=S.deck.slice();S.mark=new Set();render();
   for(const i of idx){const e=$('me').children[i];await fly(cardEl(S.me[i]),e.getBoundingClientRect(),deckRect(),160);S.me[i]=S.deck.pop();render();
@@ -161,6 +170,7 @@ async function go(){if(S.phase==='done'){if(S.chips<=0)return;return deal();}if(
   else if(d<0){S.chips=Math.max(0,S.chips-amt);$('result').innerHTML=`<span style="color:#ff8a80">Verloren −${amt}</span>`;}
   else if(LEVEL!=='leicht'){S.chips=Math.max(0,S.chips-S.bet*RISK());$('result').innerHTML=`<span style="color:#ff8a80">Gleichstand – zählt für den Bot −${S.bet*RISK()}</span>`;}
   else $('result').textContent='Unentschieden';
+  if(TUT){render();setTimeout(()=>{tStep++;tutShow();},1600);return;}
   S.best=Math.max(S.best,S.chips);if(S.best>REC){REC=S.best;try{localStorage.setItem('pk_rec',REC);}catch(_){}}
   if(S.chips>0)save();else clearSave();
   render();if(S.chips<=0)setTimeout(()=>{$('overTxt').textContent=`Dein bester Stand: ${S.best} Chips. Rekord: ${REC}.`;$('ovOver').classList.add('show');},1200);}
@@ -180,15 +190,37 @@ function drawBet(){const W=$('betWrap');if(!W.querySelector('.bn'))for(let v=1;v
     wActive=true;y0=e.clientY;p0=wPos=S.bet;last=S.bet;drawBet();});
   W.addEventListener('pointermove',e=>{if(!wActive)return;const mx=Math.min(5,Math.max(1,S.chips));
     wPos=Math.max(1,Math.min(mx,p0+(e.clientY-y0)/ITEM));const r=Math.round(wPos);if(r!==last){last=r;if(navigator.vibrate)navigator.vibrate(6);}drawBet();});
-  const up=()=>{if(!wActive)return;const to=Math.round(wPos),from=wPos,t0=performance.now();S.bet=to;
+  const up=()=>{if(!wActive)return;const to=Math.round(wPos),from=wPos,t0=performance.now();S.bet=to;if(TUT&&TS().need==='bet'&&to===2)setTimeout(()=>{tStep++;tutShow();},250);
     const f=t=>{const k=Math.min(1,(t-t0)/180);wPos=from+(to-from)*(1-Math.pow(1-k,3));drawBet();if(k<1)wAnim=requestAnimationFrame(f);else{wActive=false;drawBet();}};wAnim=requestAnimationFrame(f);};
   W.addEventListener('pointerup',up);W.addEventListener('pointercancel',up);}
-function save(){try{localStorage.setItem('pk_save',JSON.stringify({chips:S.chips,best:S.best,bet:S.bet}));}catch(_){}}
+function save(){if(TUT)return;try{localStorage.setItem('pk_save',JSON.stringify({chips:S.chips,best:S.best,bet:S.bet}));}catch(_){}}
 function clearSave(){try{localStorage.removeItem('pk_save');}catch(_){}}
 function exitToMenu(){if(window.parent!==window)window.parent.postMessage({pk:'exit'},'*');else location.reload();}
 function start(sv){for(const o of ['ovOver','ovMenu'])$(o).classList.remove('show');S=sv?{chips:sv.chips,best:sv.best||sv.chips,bet:sv.bet||1}:{chips:5,best:5,bet:1};save();deal();}
 $('bAgain').onclick=()=>start();$('bOverMenu').onclick=()=>{$('ovOver').classList.remove('show');exitToMenu();};
 $('bMenu').onclick=()=>$('ovMenu').classList.add('show');$('bClose').onclick=()=>$('ovMenu').classList.remove('show');
 $('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};
-(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pk_save')||'null');}catch(_){}}start(sv&&sv.chips>0?sv:null);})();
+
+// ---------- Tutorial ----------
+let tStep=0;const TS=()=>TSTEPS[tStep];
+const TSTEPS=[
+ {need:'next',t:'Willkommen bei Poker! Du spielst gegen den Bot. Jeder bekommt <b>5 Karten</b>, die bessere Hand gewinnt. Du startest mit <b>5 Chips</b>.'},
+ {need:'bet',hl:'betDisc',t:'Zuerst wählst du deinen <b>Einsatz</b>. Halte die gelbe Scheibe rechts gedrückt und zieh den Finger <b>nach unten</b>. Stell <b>2</b> ein und lass los.'},
+ {need:'mark',t:'Du hast ein <b>Paar Könige</b>. Die behältst du. Tippe die <b>anderen drei Karten</b> an, um sie zu tauschen.'},
+ {need:'go',hl:'bGo',t:'Gut! Jetzt tippe auf <b>TAUSCHEN</b>. Du bekommst neue Karten, danach tauscht der Bot.'},
+ {need:'end',t:'Ein dritter König! Dein <b>Drilling</b> schlägt das <b>Paar</b> vom Bot. Gewinnst du, bekommst du deinen Einsatz dazu, verlierst du, ist er weg. Wie weit kommst du, bevor die Chips alle sind? Viel Spaß!'}];
+const tmsg=t=>{$('result').innerHTML=`<span style="font-size:15px;color:#ffd54a">${t}</span>`;};
+function tutShow(){const st=TS();$('coachTxt').innerHTML=st.t;
+  $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
+  $('coachX').style.display=st.need==='end'?'none':'';$('coach').style.top=st.need==='end'?($('bot').getBoundingClientRect().bottom+30)+'px':'';$('coach').classList.add('on');tutHl();}
+function tutHl(off){document.querySelectorAll('.thl').forEach(e=>e.classList.remove('thl'));const h=!off&&TS().hl;if(h)$(h).classList.add('thl');}
+function tutCheckMark(c){const want=new Set([1,3,4]);if(c.r===11&&S.mark.has(S.me.indexOf(c))){S.mark.delete(S.me.indexOf(c));render();tmsg('Die Könige behältst du lieber.');return;}
+  $('result').textContent='';if(S.mark.size===3&&[...S.mark].every(i=>want.has(i))){tStep++;tutShow();}}
+// feste Karten: du hast ein Königspaar und ziehst den dritten König
+function tutDeck(){const C=(s,r)=>({id:s*13+r,s,r});
+  const pop=[C(2,11),C(3,10),C(0,5),C(0,10),C(1,11),C(2,3),C(3,1),C(3,6),C(1,7),C(0,0), C(0,11),C(2,2),C(1,4), C(2,8),C(0,9),C(1,0)];
+  const used=new Set(pop.map(c=>c.id)),rest=[];for(let i=0;i<52;i++)if(!used.has(i))rest.push(C(i/13|0,i%13));return rest.concat(pop.reverse());}
+$('coachNext').onclick=()=>{if(TS().need==='end')return exitToMenu();tStep++;tutShow();};
+$('coachX').onclick=()=>exitToMenu();
+(function boot(){if(TUT){S={chips:5,best:5,bet:1};return deal();}let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pk_save')||'null');}catch(_){}}start(sv&&sv.chips>0?sv:null);})();
 </script></body></html>

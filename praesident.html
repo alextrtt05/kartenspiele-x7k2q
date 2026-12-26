@@ -103,6 +103,11 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 #trick .card.pend{box-shadow:0 0 0 3px #4fc3f7,0 2px 6px #000a}
 .stepper{display:flex;align-items:center;gap:10px;margin:6px 0}
 .stepper b{min-width:30px;text-align:center;font-size:20px}
+#coach{position:absolute;left:10px;right:10px;top:46px;z-index:45;background:#fffbe8;color:#1e3d2a;border:2px solid #ffd54a;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px #000a;display:none}
+#coach.on{display:block}
+#coach .cb{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+#coach .cb .ib{font-size:14px;padding:7px 12px}
+#coach .cnext{margin-left:auto;background:#ffd54a;color:#1e3d2a;border-color:#c9a52c;font-weight:bold;box-shadow:0 3px 0 #9c7f1c}
 </style></head><body>
 <div id="app">
  <div id="top"><button class="ib" id="bMenu">☰</button><div id="info"></div></div>
@@ -115,6 +120,7 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
  <div id="acts"><button class="ib" id="bPass">Passen</button><button class="ib" id="bPlay">Legen</button><button class="ib" id="bGive" style="display:none">Abgeben</button></div>
  <div id="handWrap"><div id="myhand"></div></div>
  <div id="xchg"></div>
+ <div id="coach"><div id="coachTxt"></div><div class="cb"><button class="ib" id="coachX">Tutorial beenden</button><button class="ib cnext" id="coachNext">Weiter</button></div></div>
 </div>
 <div id="ghost"></div>
 
@@ -284,7 +290,7 @@ function render(){for(const p of [1,2,3])renderOpp(p);renderTrick();renderHand()
   $('bPlay').style.display=giveN?'none':'';$('bPass').style.display=giveN?'none':'';$('bGive').style.display=giveN?'':'none';
   const dm=CFG.input==='drag';$('bPlay').style.display=giveN||(dm&&!(CFG.runs&&!S.trick&&pend.length))?'none':'';if(!giveN)$('bPass').style.display=CFG.pass==='dbl'?'none':'';
   $('bPlay').disabled=!my||!(dm?pend.length:sel.size);$('bPass').disabled=!my||!S.trick;$('bGive').disabled=(CFG.give==='drag'?pend.length:sel.size)!==giveN;
-  const rk=rankOf(0);$('info').textContent=`Runde ${S.round}${+CFG.rounds?'/'+CFG.rounds:''}`+(rk>=0?` · ${ICON[rk]} ${TITLE[rk]}`:'')+(S.rev?' · 🔄 Revolution':'')+(S.over||giveN?'':' · '+(S.turn===0?'Du bist dran':NAMES[S.turn]+' ist dran'));}
+  const rk=rankOf(0);if(TUT){$('info').textContent='Tutorial';return;}$('info').textContent=`Runde ${S.round}${+CFG.rounds?'/'+CFG.rounds:''}`+(rk>=0?` · ${ICON[rk]} ${TITLE[rk]}`:'')+(S.rev?' · 🔄 Revolution':'')+(S.over||giveN?'':' · '+(S.turn===0?'Du bist dran':NAMES[S.turn]+' ist dran'));}
 let msgT=0;const msg=t=>{$('msg').textContent=t||'';clearTimeout(msgT);if(t)msgT=setTimeout(()=>$('msg').textContent='',2600);};
 function bubbleAt(where,txt){const app=$('app').getBoundingClientRect(),B=$('board').getBoundingClientRect();let x,y;
   const b=document.createElement('div');b.className='bubble';b.textContent=txt;$('app').appendChild(b);const bw=b.offsetWidth;
@@ -305,7 +311,7 @@ const SPD=()=>S.out.includes(0)?0.35:1;
 
 // ---------- Spielablauf ----------
 const view=()=>({hands:S.hands,trick:S.trick,out:S.out,passed:S.passed,unseen,rev:!!S.rev,cant:S.cant});
-function botMove(p){const v=view();return CFG.level==='leicht'?prEasy(v,p):CFG.level==='schwer'?prHard(v,p):prSmart(v,p,false);}
+function botMove(p){if(TUT){const m=TBOT.shift();return m&&m[1]?{cards:m[1].map(([su,v])=>S.hands[p].find(c=>c.s===su&&c.v===v))}:null;}const v=view();return CFG.level==='leicht'?prEasy(v,p):CFG.level==='schwer'?prHard(v,p):prSmart(v,p,false);}
 function nextAct(p){let q=p;for(let i=0;i<4;i++){q=(q+1)%4;if(!S.out.includes(q))return q;}return p;}
 async function doPlay(p,cards,from,nofly){const g0=gen;if(p===0)pend=[];for(const c of cards)S.hands[p].splice(S.hands[p].indexOf(c),1);sel.clear();
   const cb0=prCombo(cards),v=cb0.v;render();if(!nofly){await fly(cardEl(cards[0]),from||seatRect(p),$('trick').getBoundingClientRect(),280*SPD());if(g0!==gen)return;}
@@ -313,6 +319,7 @@ async function doPlay(p,cards,from,nofly){const g0=gen;if(p===0)pend=[];for(cons
   if(PR_REV&&cb0.kind==='set'&&cards.length>=4){S.rev=!S.rev;S.hands[0].sort((a,b)=>prEv(a.v,S.rev)-prEv(b.v,S.rev)||a.s-b.s);bubbleAt('center',S.rev?'Revolution! 3 ist jetzt am stärksten':'Revolution zurückgedreht');}
   render();
   if(!S.hands[p].length){S.out.push(p);bubbleAt(p,`Fertig! ${S.out.length}. Platz`);
+    if(TUT&&p===0){gen++;await sleep(900);tStep=TSTEPS.length-1;tutShow();return;}
     if(S.out.length>=3){S.out.push([0,1,2,3].find(q=>!S.out.includes(q)));S.over=true;render();await sleep(700);return end();}}
   if(prClears(v,cb0.kind,S.rev)){await sleep(700*SPD());if(g0!==gen)return;bubbleAt('center',v===13?'Joker räumt ab':PR_RN[v]+' räumt ab');await clearTrick(S.out.includes(p)?nextAct(p):p);return;}
   advance(p);}
@@ -329,7 +336,8 @@ async function turnLoop(){const g0=gen;
       if(m)await doPlay(p,m.cards);else{S.cant[p].push({...S.trick,cards:undefined,rev:!!S.rev});S.passed.add(p);bubbleAt(p,'Passe');advance(p);}}
     await sleep(100);}}
 const waitHuman=()=>new Promise(r=>{HUMAN_CB=r;render();});
-async function humanTurn(){const g0=gen;const a=await waitHuman();HUMAN_CB=null;if(g0!==gen)return;
+async function humanTurn(){const g0=gen;if(TUT)tutShow();let a;
+  for(;;){a=await waitHuman();HUMAN_CB=null;if(g0!==gen)return;if(!TUT)break;const e=tutCheck(a);if(!e){tutDone();break;}pend=[];sel.clear();msg(e);}
   if(a.pass){S.cant[0].push({...S.trick,cards:undefined,rev:!!S.rev});S.passed.add(0);bubbleAt(0,'Passe');advance(0);return;}
   await doPlay(0,a.cards,a.from,a.nofly);}
 function whyNot(cards){if(!cards.length)return'Wähle erst Karten aus.';const cb=prCombo(cards);
@@ -452,7 +460,7 @@ async function exchange(){const [P,VP,VA,A]=S.prev;const g0=gen;
     if(to===0)bubbleAt(0,'Du bekommst '+cs.map(lab).join(', '));}
   await sleep(700);x.classList.remove('on');}
 // ---------- Speichern ----------
-function save(){try{if(S&&S.hands&&!S.xch&&(!S.over||S.between))localStorage.setItem('pr_save',JSON.stringify({...S,passed:[...S.passed]}));}catch(_){}}
+function save(){if(TUT)return;try{if(S&&S.hands&&!S.xch&&(!S.over||S.between))localStorage.setItem('pr_save',JSON.stringify({...S,passed:[...S.passed]}));}catch(_){}}
 function clearSave(){try{localStorage.removeItem('pr_save');}catch(_){}}
 function exitToMenu(){save();gen++;if(window.parent!==window)window.parent.postMessage({pr:'exit'},'*');else location.reload();}
 function start(){S={round:1,scores:[0,0,0,0],out:[],hands:[[],[],[],[]],passed:new Set(),played:[],all:[]};startRound();}
@@ -462,7 +470,35 @@ $('bQuit').onclick=()=>{$('ovMenu').classList.remove('show');exitToMenu();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 PR_RUNS=!!CFG.runs;PR_REV=!!CFG.rev;
 addEventListener('resize',()=>{if(S&&S.hands)render();});
-(function boot(){let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pr_save')||'null');}catch(_){}}
+
+// ---------- Tutorial ----------
+const TUT=/tutorial=1/.test(location.search);let tStep=0;const TS=()=>TSTEPS[tStep];
+const PACT=()=>CFG.input==='drag'?'Zieh sie nach oben in die Mitte.':'Tippe sie an und dann auf „Legen“.';
+const PAIRACT=()=>CFG.input==='drag'?'Halte eine 5 gedrückt und wisch zur anderen, bis beide gelb sind. Dann zieh sie nach oben in die Mitte.':'Tippe beide 5er an und dann auf „Legen“.';
+const PASSACT=()=>CFG.pass==='dbl'?'Tippe zweimal schnell auf den Tisch.':'Tippe auf „Passen“.';
+const TSTEPS=[
+ {need:'next',t:'Willkommen bei Präsident! Ziel: Als Erster alle Karten loswerden. Die <b>3</b> ist die schwächste Karte, dann geht es hoch bis <b>A</b>, die <b>2</b> ist am stärksten, nur der <b>Joker</b> ist noch höher.'},
+ {need:'play',c:[[0,0]],t:()=>`Wer die <b>♣3</b> hat, fängt an. Das bist du! Leg die ♣3. ${PACT()}`},
+ {need:'play',c:[[0,12]],t:()=>`Jeder muss <b>höher</b> legen als die Karte davor, und zwar gleich viele Karten. Auf die 10 passt deine <b>♣2</b>. Eine 2 <b>räumt ab</b>: Der Stich ist sofort vorbei und du fängst neu an. ${PACT()}`},
+ {need:'play',c:[[1,2],[2,2]],t:()=>`Du darfst auch mehrere <b>gleiche Werte</b> zusammen legen. Dann müssen die anderen genauso viele legen. Leg deine zwei 5er als <b>Paar</b>. ${PAIRACT()}`},
+ {need:'pass',t:()=>`West legt ein Paar 8er. Ein höheres Paar hast du nicht, also <b>passt</b> du. ${PASSACT()} Wer passt, darf in diesem Stich nicht mehr mitspielen.`},
+ {need:'play',c:[[3,6]],t:()=>`Alle haben gepasst, darum hat West den Stich bekommen und fängt neu an. Auf die 6 passt deine <b>♦9</b>, deine letzte Karte! ${PACT()}`},
+ {need:'end',t:'Du bist als Erster fertig und wirst <b>Präsident</b>. Danach kommen Vizepräsident, Vize-Arschloch und Arschloch. In der nächsten Runde gibt das Arschloch dir seine 2 besten Karten, du gibst ihm 2 schlechte zurück. Viel Spaß!'}];
+const TBOT=[[1,[[2,4]]],[2,[[3,7]]],[3,null], [1,[[0,5],[3,5]]],[2,null],[3,null], [1,[[1,1]]],[2,[[1,3]]],[3,null]];
+const sameCards=(a,b)=>a.length===b.length&&b.every(([su,v])=>a.some(c=>c.s===su&&c.v===v));
+function tutCheck(a){const st=TS();if(st.need==='pass')return a.pass?null:'Du kannst hier nicht höher legen. Passe.';
+  if(a.pass)return'Im Tutorial legst du jetzt die Karte aus dem Hinweis.';return sameCards(a.cards,st.c)?null:'Nimm die Karte'+(st.c.length>1?'n':'')+' aus dem Hinweis.';}
+function tutShow(){const st=TS();$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
+  $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
+  $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');}
+function tutDone(){tStep=Math.min(tStep+1,TSTEPS.length-1);$('coach').classList.remove('on');}
+$('coachNext').onclick=()=>{if(TS().need==='end')return exitToMenu();tutDone();turnLoop();};
+$('coachX').onclick=()=>exitToMenu();
+function tutStart(){PR_RUNS=false;PR_REV=false;const C=(su,v)=>({id:su*13+v,v,s:su});
+  const hands=[[C(0,0),C(2,2),C(1,2),C(3,6),C(0,12)],[C(2,4),C(0,5),C(3,5),C(1,1),C(2,10)],[C(3,7),C(1,3),C(0,9),C(2,1)],[C(0,1),C(3,3),C(2,0)]];
+  hands.forEach(prSort);S={round:1,scores:[0,0,0,0],out:[],hands,passed:new Set(),played:[],all:hands.flat(),trick:null,over:false,rev:false,cant:[[],[],[],[]],turn:0,xch:false};
+  gen++;render();tutShow();}
+(function boot(){if(TUT)return tutStart();let sv=null;if(/resume=1/.test(location.search)){try{sv=JSON.parse(localStorage.getItem('pr_save')||'null');}catch(_){}}
   if(sv&&sv.hands){S=sv;S.cant=S.cant||[[],[],[],[]];S.passed=new Set(sv.passed||[]);S.xch=false;
     // Karten im Stich und in der Hand mit denselben Objekten wie in S.all verknüpfen
     const byId=new Map(S.all.map(c=>[c.id,c]));S.hands=S.hands.map(h=>h.map(c=>byId.get(c.id)));S.played=S.played.map(c=>byId.get(c.id));

@@ -342,7 +342,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="prLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="prLvlTrk"><div class="bar"></div><div class="fill" id="prLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="prLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div>
-  <div class="hsmall"><button class="ib" id="prRulesBtn"><i>?</i>Regeln</button><button class="ib" id="prAdvBtn"><i>⚙</i>Einstellungen</button></div>
+  <div class="hsmall"><button class="ib" id="prRulesBtn"><i>?</i>Regeln</button><button class="ib" id="prAdvBtn"><i>⚙</i>Einstellungen</button><button class="ib" id="prTut"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></i>Tutorial</button></div>
   <button class="ib big" id="prResume">▶ Letztes Spiel fortsetzen</button>
   <button class="ib big main" id="prNew">Neues Spiel</button>
  </div>
@@ -373,7 +373,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="solLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="solLvlTrk"><div class="bar"></div><div class="fill" id="solLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="solLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div><p id="solLvTxt" class="lvtxt"></p>
-  <div class="hsmall"><button class="ib" id="solRulesBtn"><i>?</i>Regeln</button></div>
+  <div class="hsmall"><button class="ib" id="solRulesBtn"><i>?</i>Regeln</button><button class="ib" id="solTut"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></i>Tutorial</button></div>
   <button class="ib big" id="solResume">▶ Letztes Spiel fortsetzen</button>
   <button class="ib big main" id="solNew">Neues Spiel</button>
  </div>
@@ -392,7 +392,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="hctrl"><div class="hlbl">Schwierigkeit</div><div class="lvl" id="pkLvl" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="trk" id="pkLvlTrk"><div class="bar"></div><div class="fill" id="pkLvlFill"></div>
    <div class="dot" style="left:0"></div><div class="dot" style="left:50%"></div><div class="dot" style="left:100%"></div><div class="thumb" id="pkLvlThumb"></div></div>
    <div class="marks"><span data-v="0">Leicht</span><span data-v="1">Mittel</span><span data-v="2">Schwer</span></div></div><p id="pkLvTxt" class="lvtxt"></p>
-  <div class="hsmall"><button class="ib" id="pkRulesBtn"><i>?</i>Regeln</button></div>
+  <div class="hsmall"><button class="ib" id="pkRulesBtn"><i>?</i>Regeln</button><button class="ib" id="pkTut"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></i>Tutorial</button></div>
   <button class="ib big" id="pkResume">▶ Letztes Spiel fortsetzen</button>
   <button class="ib big main" id="pkNew">Neues Spiel</button>
  </div>
@@ -1604,6 +1604,7 @@ $('tPr').onclick=openPrMenu;$('prHome').onclick=()=>showScr('scrHome');
 function prOpenGame(resume){prSave();const w=$('prWrap');w.innerHTML=`<iframe src="praesident.html${resume?'?resume=1':''}" title="Präsident"></iframe>`;w.classList.add('on');}
 $('prNew').onclick=()=>{try{localStorage.removeItem('pr_save');}catch(_){}prOpenGame(false);};
 $('prResume').onclick=()=>prOpenGame(true);
+$('prTut').onclick=()=>{prSave();const w=$('prWrap');w.innerHTML='<iframe src="praesident.html?tutorial=1" title="Präsident Tutorial"></iframe>';w.classList.add('on');};
 window.addEventListener('message',e=>{if(e.data&&e.data.pr==='exit'){$('prWrap').classList.remove('on');$('prWrap').innerHTML='';openPrMenu();}});
 // ================= Solitär: Menü und Spiel im eigenen Rahmen =================
 let SOLC={level:'leicht'};try{Object.assign(SOLC,JSON.parse(localStorage.getItem('sol_set')||'{}'));}catch(_){}
@@ -1628,6 +1629,7 @@ function openSolMenu(){$('solResume').disabled=!solHasSave();showScr('scrSol');}
 $('tSol').onclick=openSolMenu;$('solHome').onclick=()=>showScr('scrHome');
 function solOpenGame(resume){solSave();const w=$('solWrap');w.innerHTML=`<iframe src="solitaer.html${resume?'?resume=1':''}" title="Solitär"></iframe>`;w.classList.add('on');}
 $('solNew').onclick=()=>{try{localStorage.removeItem('sol_save');}catch(_){}solOpenGame(false);};
+$('solTut').onclick=()=>{solSave();const w=$('solWrap');w.innerHTML='<iframe src="solitaer.html?tutorial=1" title="Solitär Tutorial"></iframe>';w.classList.add('on');};
 $('solResume').onclick=()=>solOpenGame(true);
 window.addEventListener('message',e=>{if(e.data&&e.data.sol==='exit'){$('solWrap').classList.remove('on');$('solWrap').innerHTML='';openSolMenu();}});
 // ================= Poker: Menü und Spiel im eigenen Rahmen =================
@@ -1652,6 +1654,7 @@ $('pkRulesBtn').onclick=()=>{$('scrPkRules').classList.add('on');$('scrPkRules')
 function openPkMenu(){$('pkResume').disabled=!pkHasSave();let r=0;try{r=+localStorage.getItem('pk_rec')||0;}catch(_){}$('pkRec').textContent=r?`Rekord: ${r} Chips`:'';showScr('scrPk');}
 $('tPk').onclick=openPkMenu;$('pkHome').onclick=()=>showScr('scrHome');
 function pkOpenGame(resume){pkSave();const w=$('pkWrap');w.innerHTML=`<iframe src="poker.html${resume?'?resume=1':''}" title="Poker"></iframe>`;w.classList.add('on');}
+$('pkTut').onclick=()=>{pkSave();const w=$('pkWrap');w.innerHTML='<iframe src="poker.html?tutorial=1" title="Poker Tutorial"></iframe>';w.classList.add('on');};
 $('pkNew').onclick=()=>{try{localStorage.removeItem('pk_save');}catch(_){}pkOpenGame(false);};
 $('pkResume').onclick=()=>pkOpenGame(true);
 window.addEventListener('message',e=>{if(e.data&&e.data.pk==='exit'){$('pkWrap').classList.remove('on');$('pkWrap').innerHTML='';openPkMenu();}});
