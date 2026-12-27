@@ -239,11 +239,17 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 .ach i{font-style:normal;font-size:20px;width:26px;text-align:center}
 .ach b{display:block;font-size:14px}.ach small{color:#9bb;font-size:12px}
 .ach.off{opacity:.45}.ach.off i{filter:grayscale(1)}
-#achToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);z-index:200;background:#fffbe8;color:#1e3d2a;border:2px solid #ffd54a;border-radius:14px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px #000a;transition:transform .35s;pointer-events:none;max-width:90vw;text-align:center}
-#achToast.on{transform:translate(-50%,0)}
+#achToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-200%);opacity:0;visibility:hidden;z-index:200;background:#fffbe8;color:#1e3d2a;border:2px solid #ffd54a;border-radius:14px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px #000a;transition:transform .35s;pointer-events:none;max-width:90vw;text-align:center}
+#achToast{transition:transform .35s,opacity .35s,visibility 0s .35s}
+#achToast.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s,opacity .35s,visibility 0s}
 #achToast b{display:block;font-size:15px}
+.hgrp{display:flex;gap:6px}
+.homehdr{position:relative}
+.homehdr h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;font-size:clamp(18px,5.6vw,26px);pointer-events:none}
+#bLang{white-space:nowrap;margin-left:auto}
+#bAch{white-space:nowrap;font-size:14px}
 </style></head><body>
-<div class="scr on" id="scrHome"><div class="hdr homehdr"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
+<div class="scr on" id="scrHome"><div class="hdr homehdr"><div class="hgrp"><button class="ib hbtn" id="bSettings" aria-label="Einstellungen">⚙</button><button class="ib hbtn" id="bAch" aria-label="Erfolge">🏆<span id="achCount" hidden></span></button></div><h1>Kartenspiele</h1><button class="ib hbtn lang" id="bLang" aria-label="Sprache">🇩🇪 DE</button></div>
  <button class="tile" id="tRomme"><span class="ico">🂡</span><span><b>Rommé</b><br><small>gegen 3 Bots</small></span></button>
  <button class="tile" id="tSk"><span class="ico">🂮</span><span><b>Offiziersskat</b><br><small>zu zweit gegen 1 Bot</small></span></button>
  <button class="tile" id="tMm"><span class="ico">🂷</span><span><b>Mau Mau</b><br><small>gegen 3 Bots</small></span></button>
@@ -453,8 +459,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
  <div class="optrow"><span>Musik</span><button class="sw on" id="musSw" role="switch"><i></i></button></div>
  <div class="optl volrow"><span>Lautstärke</span><b id="musPct">30 %</b></div>
  <input type="range" id="musVol" min="0" max="100" step="5" value="30">
- <button class="ib big" id="bAch" style="margin-top:14px">🏆 Erfolge <span id="achCount"></span></button>
- <button class="ib big" id="bStReset">Statistiken zurücksetzen</button>
+ <button class="ib big" id="bStReset" style="margin-top:14px">Statistiken zurücksetzen</button>
  <button class="ib big" id="bAchReset">Erfolge zurücksetzen</button>
  <a class="ib big" id="bLegal" href="https://alextrtt05.github.io/kartenspiele-info/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">Datenschutz &amp; Impressum</a>
  <div class="btns"><button class="ib" id="bSetClose">Fertig</button></div></div></div>
