@@ -316,7 +316,7 @@ function nextAct(p){let q=p;for(let i=0;i<4;i++){q=(q+1)%4;if(!S.out.includes(q)
 async function doPlay(p,cards,from,nofly){const g0=gen;if(p===0)pend=[];for(const c of cards)S.hands[p].splice(S.hands[p].indexOf(c),1);sel.clear();
   const cb0=prCombo(cards),v=cb0.v;render();if(!nofly){await fly(cardEl(cards[0]),from||seatRect(p),$('trick').getBoundingClientRect(),280*SPD());if(g0!==gen)return;}
   S.played.push(...cards);S.trick={kind:cb0.kind,n:cards.length,v,last:p,cards};
-  if(PR_REV&&cb0.kind==='set'&&cards.length>=4){S.rev=!S.rev;S.hands[0].sort((a,b)=>prEv(a.v,S.rev)-prEv(b.v,S.rev)||a.s-b.s);bubbleAt('center',S.rev?'Revolution! 3 ist jetzt am stärksten':'Revolution zurückgedreht');}
+  if(PR_REV&&cb0.kind==='set'&&cards.length>=4){S.rev=!S.rev;if(p===0&&!TUT)ACH('pr_rev');S.hands[0].sort((a,b)=>prEv(a.v,S.rev)-prEv(b.v,S.rev)||a.s-b.s);bubbleAt('center',S.rev?'Revolution! 3 ist jetzt am stärksten':'Revolution zurückgedreht');}
   render();
   if(!S.hands[p].length){S.out.push(p);bubbleAt(p,`Fertig! ${S.out.length}. Platz`);
     if(TUT&&p===0){gen++;await sleep(900);tStep=TSTEPS.length-1;tutShow();return;}
@@ -429,7 +429,8 @@ HW.addEventListener('pointerup',endDrag);HW.addEventListener('pointercancel',end
 // ---------- Rundenende, Tausch, Punkte ----------
 const PL=[3,2,1,0];
 const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
-function end(){if(!TUT)stAdd('pr',CFG.level,S.out[0]===0);const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
+const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+function end(){if(!TUT){const won=S.out[0]===0;stAdd('pr',CFG.level,won);S.pstreak=won?(S.pstreak||0)+1:0;if(S.pstreak>=5)ACH('pr_dyn');if(won&&S.prev&&S.prev[3]===0)ACH('pr_teller');ACHC();}const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
   const NR=+CFG.rounds||0,last=NR&&S.round>=NR;let pod='';
   $('endTitle').innerHTML=`<h2 style="text-align:center">Runde ${S.round}${NR?'/'+NR:''}: Du bist ${TITLE[S.out.indexOf(0)]}</h2>`;
   if(last){const ord=[0,1,2,3].sort((a,b)=>S.scores[b]-S.scores[a]),nm=p=>p===0?'Du':NAMES[p];
@@ -489,7 +490,7 @@ const TBOT=[[1,[[2,4]]],[2,[[3,7]]],[3,null], [1,[[0,5],[3,5]]],[2,null],[3,null
 const sameCards=(a,b)=>a.length===b.length&&b.every(([su,v])=>a.some(c=>c.s===su&&c.v===v));
 function tutCheck(a){const st=TS();if(st.need==='pass')return a.pass?null:'Du kannst hier nicht höher legen. Passe.';
   if(a.pass)return'Im Tutorial legst du jetzt die Karte aus dem Hinweis.';return sameCards(a.cards,st.c)?null:'Nimm die Karte'+(st.c.length>1?'n':'')+' aus dem Hinweis.';}
-function tutShow(){const st=TS();$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
+function tutShow(){const st=TS();if(st.need==='end')ACH('tut_pr');$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
   $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
   $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');}
 function tutDone(){tStep=Math.min(tStep+1,TSTEPS.length-1);$('coach').classList.remove('on');}

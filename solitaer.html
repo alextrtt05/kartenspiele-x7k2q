@@ -151,7 +151,7 @@ function tryMove(pk,tg){if(!tg)return false;const c=pk.cards[0];
   push();const a=srcArr(pk.from);a.splice(a.length-pk.cards.length,pk.cards.length);
   (tg.kind==='f'?G.found[tg.i]:G.tab[tg.i]).push(...pk.cards);flipTops();moves++;render();flip(bf);
   if(TUT)setTimeout(tutNext,260);
-  if(won()){clearSave();if(!TUT)stAdd('sol',CFG.level,2);}if(won())setTimeout(()=>{$('winTxt').textContent=`In ${moves} Zügen gelöst.`;$('ovWin').classList.add('show');},400);return true;}
+  if(won()){clearSave();if(!TUT){stAdd('sol',CFG.level,2);if(moves<100)ACH('sol_fast');ACHC();}}if(won())setTimeout(()=>{$('winTxt').textContent=`In ${moves} Zügen gelöst.`;$('ovWin').classList.add('show');},400);return true;}
 T.addEventListener('pointerdown',e=>{if(!G)return;
   if(e.target.closest('#stockSlot,#stockCard')){drawStock();return;}
   const el=e.target.closest('.card');if(!el)return;const pk=pickAt(el);if(!pk)return;e.preventDefault();
@@ -199,7 +199,8 @@ const TSTEPS=[
  {need:'stock',t:'Kommst du nicht weiter, tippst du oben rechts auf den <b>Stapel</b>. Dann wird eine neue Karte aufgedeckt. Probier es aus.'},
  {need:'move',c:ID(0,2),to:['f',0],t:'Die <b>♣3</b> passt auf die Ablage. Bring sie hin.'},
  {need:'end',t:'Super! So geht es weiter, bis alle Karten oben liegen. Ist der Stapel leer, tippst du auf ↻ und gehst ihn nochmal durch. Bei <b>Leicht</b> deckst du 1 Karte auf, bei <b>Mittel</b> 3, bei <b>Schwer</b> 3 ohne Zurück-Knopf. Viel Spaß!'}];
-function tutShow(){const st=TS();$('coachTxt').innerHTML=st.t;
+const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+function tutShow(){const st=TS();if(st.need==='end')ACH('tut_sol');$('coachTxt').innerHTML=st.t;
   $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
   $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');tutHl();}
 function tutNext(){tStep=Math.min(tStep+1,TSTEPS.length-1);tutShow();}

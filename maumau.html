@@ -246,7 +246,7 @@ async function playCard(p,c,from,w){if(TUT&&p===0)tutDone();LACKS[p].delete(c.s)
   from=from||seatRect(p);render();
   await fly(cardEl(c),from,$('pile').getBoundingClientRect(),p===0?200:330);if(g0!==gen)return;
   S.pile.push(c);S.wish=null;render();
-  if(c.r==='7')S.pen+=2;
+  if(c.r==='7'){S.pen+=2;if(p===0&&!TUT&&S.pen>=4)ACH('mm_7');}
   if(c.r==='B'){S.wish=p===0?await askWish():(w!=null?w:mmMostSuit(S.hands[p]));if(g0!==gen)return;bubbleAt(p,'Ich wünsche mir '+SU[S.wish]);}
   if(p===0&&H.length===1){mauPending=true;mauSaid=false;}
   if(p!==0&&H.length===1){if(CFG.level==='leicht'&&Math.random()<0.3){await sleep(900);if(g0!==gen)return;bubbleAt(p,'Mau vergessen! +1 Karte');await drawCards(p,1);}else bubbleAt(p,'Mau!');}
@@ -333,7 +333,8 @@ $('bPass').onclick=()=>{if(!HUMAN_CB||!(drawnOnly||S.skip))return;const cb=HUMAN
 const PL=[3,2,1,0];
 const NR=()=>+CFG.rounds||0;
 const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
-function end(){if(!TUT)stAdd('mm',CFG.level,S.out[0]===0);const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
+const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+function end(){if(!TUT){stAdd('mm',CFG.level,S.out[0]===0);ACHC();}const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
   const last=NR()&&S.round>=NR(),myPl=S.out.indexOf(0)+1;
   $('endTitle').textContent=`Du bist ${myPl}. – Runde ${S.round}${NR()?'/'+NR():''}`;
   let pod='';const nm=p=>p===0?'Du':NAMES[p];
@@ -371,7 +372,7 @@ const TSTEPS=[
  {need:'play',c:[1,'B'],t:()=>`Der <b>Bube</b> passt auf alles (nur nicht auf einen Buben). Leg deinen <b>♠B</b> und wünsch dir eine Farbe.`},
  {need:'end',t:'Mau Mau! Du bist fertig. Die anderen spielen weiter, bis drei fertig sind: Platz 1 bekommt 3 Punkte, dann 2, 1 und 0. Kannst du mal nicht legen, tippst du auf den Stapel und ziehst eine Karte. Viel Spaß!'}];
 const TBOT=[[2,'8'],[1,'8'],[1,'7'],[2,'10'],[3,'10'],[3,'K'],[0,'K'],[0,'D'],[0,'8'],[3,'8']];
-function tutShow(){const st=TS();$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
+function tutShow(){const st=TS();if(st.need==='end')ACH('tut_mm');$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
   $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
   $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');}
 function tutDone(){tStep=Math.min(tStep+1,TSTEPS.length-1);$('coach').classList.remove('on');}

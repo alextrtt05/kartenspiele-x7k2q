@@ -150,7 +150,8 @@ function check(){const m=moves();save();
   if(G.deck.length)return;
   if(G.piles.length<=2)return end(true);
   if(!m.length)return end(false);}
-function end(win){over=true;lastWin=win;ST.g++;if(win)ST.w++;saveSet();clearSave();
+const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+function end(win){over=true;lastWin=win;if(TUT){clearSave();}else{ST.g++;if(win)ST.w++;saveSet();clearSave();if(win&&uGet()===0)ACH('pat_honest');ACHC();}
   $('endTitle').textContent=win?'🎉 Gewonnen!':'Keine Züge mehr';
   $('endText').textContent=win?'Alle Karten liegen auf zwei Haufen.':`Am Ende liegen noch ${G.piles.length} Haufen.`;
   setTimeout(()=>$('ovEnd').classList.add('show'),win?400:700);}
@@ -179,7 +180,7 @@ const TSTEPS=[
  {need:'next',t:'Stark! Ein Zug kann neue Treffer möglich machen. Schau deshalb nach jedem Zug genau hin. Du darfst aber auch weiterziehen, wenn noch ein Treffer liegt.'},
  {need:'end',t:'„Zurück“ nimmt einen Zug zurück, einmal pro Spiel kostenlos. Ist der Stapel leer und kein Zug mehr möglich, ist das Spiel vorbei. Viel Spaß!'}];
 const TUT=/tutorial=1/.test(location.search);let tStep=0,tCnt=0;const TS=()=>TSTEPS[tStep];
-function tutShow(){const st=TS();$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
+function tutShow(){const st=TS();if(st.need==='end')ACH('tut_pat');$('coachTxt').innerHTML=typeof st.t==='function'?st.t():st.t;
   $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
   $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');}
 function tutDid(kind){if(!TUT)return;const st=TS();if(st.need!==kind)return;if(kind==='draw'&&++tCnt<st.n)return;tCnt=0;tStep++;tutShow();}

@@ -393,7 +393,8 @@ function exitToMenu(){if(S&&!seriesOver&&!TUT)save(S.tricks>=16);
   if(window.parent!==window)window.parent.postMessage({sk:'exit'},'*');else location.reload();}
 let seriesOver=false;
 const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
-function endGame(){const w=winnerOf(S);score[w]++;if(!TUT)stAdd('sk',LV,w===0);render();setTimeout(renderStacks,60);$('coach').classList.remove('on');
+const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+function endGame(){const w=winnerOf(S);score[w]++;if(!TUT){stAdd('sk',LV,w===0);if(w===0&&S.aug[0]>=90)ACH('sk_90');if(w===0&&!S.won[1].length)ACH('sk_schwarz');ACHC();}else ACH('tut_sk');render();setTimeout(renderStacks,60);$('coach').classList.remove('on');
   if(TUT){seriesOver=true;}else if(NG&&gameNo>=NG){seriesOver=true;clearSave();}else save(true);const me=S.aug[0],bot=S.aug[1];
   const declTxt=S.decl===HUMAN?'Du warst Ansager':'Der Bot war Ansager';
   $('endTitle').textContent=w===HUMAN?'Spiel gewonnen! 🎉':'Spiel verloren';

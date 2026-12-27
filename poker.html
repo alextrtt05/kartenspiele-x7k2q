@@ -155,7 +155,8 @@ const deckRect=()=>{const r=$('mid').getBoundingClientRect();return{left:r.left+
 
 // ---------- Ablauf ----------
 function newDeck(){if(TUT)return tutDeck();const d=[];let id=0;for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({id:id++,s,r});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}return d;}
-async function deal(){S.deck=newDeck();S.me=[];S.bot=[];S.mark=new Set();S.botSwap=null;S.plan=null;S.win0=S.win1=null;S.phase='busy';S.bet=Math.min(S.bet||1,S.chips);$('result').textContent='';render();
+const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+async function deal(){if(!TUT)ACH('played_pk');S.deck=newDeck();S.me=[];S.bot=[];S.mark=new Set();S.botSwap=null;S.plan=null;S.win0=S.win1=null;S.phase='busy';S.bet=Math.min(S.bet||1,S.chips);$('result').textContent='';render();
   for(let i=0;i<5;i++){S.me.push(S.deck.pop());S.bot.push(S.deck.pop());}render();
   const els=[...$('me').children,...$('bot').children];els.forEach(e=>e.style.visibility='hidden');
   for(let i=0;i<5;i++){for(const row of ['me','bot']){const e=$(row).children[i];await fly(cardEl(null,false),deckRect(),e.getBoundingClientRect(),140);e.style.visibility='';}}
@@ -173,11 +174,13 @@ async function go(){if(S.phase==='done'){if(S.chips<=0)return;return deal();}if(
   // Aufdecken und vergleichen
   const a=evalHand(S.me),b=evalHand(S.bot),d=cmp(a,b);S.phase='done';S.win0=scoring(S.me);S.win1=scoring(S.bot);
   const amt=S.bet*RISK();
+  if(!TUT){if(a[0]===9)ACH('pk_royal');if(d>0){ACH('pk_win');if(a[0]>=7)ACH('pk_four');if(LEVEL==='schwer')ACH('pk_hard');}}
   if(d>0){S.chips+=amt;$('result').innerHTML=`<span style="color:#7fe08a">Gewonnen! +${amt}</span>`;}
   else if(d<0){S.chips=Math.max(0,S.chips-amt);$('result').innerHTML=`<span style="color:#ff8a80">Verloren −${amt}</span>`;}
   else if(LEVEL!=='leicht'){S.chips=Math.max(0,S.chips-S.bet*RISK());$('result').innerHTML=`<span style="color:#ff8a80">Gleichstand – zählt für den Bot −${S.bet*RISK()}</span>`;}
   else $('result').textContent='Unentschieden';
   if(TUT){render();setTimeout(()=>{tStep++;tutShow();},1600);return;}
+  if(S.chips>=20)ACH('pk_20');if(S.chips>=50)ACH('pk_50');if(S.chips>=100)ACH('pk_100_'+LEVEL);
   S.best=Math.max(S.best,S.chips);if(S.best>REC){REC=S.best;try{localStorage.setItem(RK(),REC);}catch(_){}}
   if(S.chips>0)save();else clearSave();
   render();if(S.chips<=0)setTimeout(()=>{$('overTxt').textContent=`Dein bester Stand: ${S.best} Chips. Rekord: ${REC}.`;$('ovOver').classList.add('show');},1200);}
@@ -217,7 +220,7 @@ const TSTEPS=[
  {need:'go',hl:'bGo',t:'Gut! Jetzt tippe auf <b>TAUSCHEN</b>. Du bekommst neue Karten, danach tauscht der Bot.'},
  {need:'end',t:'Ein dritter König! Dein <b>Drilling</b> schlägt das <b>Paar</b> vom Bot. Gewinnst du, bekommst du deinen Einsatz dazu, verlierst du, ist er weg. Wie weit kommst du, bevor die Chips alle sind? Viel Spaß!'}];
 const tmsg=t=>{$('result').innerHTML=`<span style="font-size:15px;color:#ffd54a">${t}</span>`;};
-function tutShow(){const st=TS();$('coachTxt').innerHTML=st.t;
+function tutShow(){const st=TS();if(st.need==='end')ACH('tut_pk');$('coachTxt').innerHTML=st.t;
   $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
   $('coachX').style.display=st.need==='end'?'none':'';$('coach').style.top=st.need==='end'?($('bot').getBoundingClientRect().bottom+30)+'px':'';$('coach').classList.add('on');tutHl();}
 function tutHl(off){document.querySelectorAll('.thl').forEach(e=>e.classList.remove('thl'));const h=!off&&TS().hl;if(h)$(h).classList.add('thl');}
