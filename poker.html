@@ -27,6 +27,7 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 #me .card.mark{transform:translateY(-22px);box-shadow:0 0 0 4px #ffd54a,0 2px 6px #000a}
 .card.win{box-shadow:0 0 0 4px #ffd54a,0 2px 6px #000a}
 #me .card.win{transform:translateY(-22px)}
+#bot .card.bswap{transform:translateY(16px)}
 #bot .card.win{transform:translateY(16px)}
 #bot .card{transition:transform .25s ease}
 #meLbl{margin-bottom:30px}
@@ -87,9 +88,9 @@ const $=id=>document.getElementById(id);
 const SU=['♣','♠','♥','♦'],RN=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 const HN=['Höchste Karte','Paar','Zwei Paare','Drilling','Straße','Flush','Full House','Vierling','Straight Flush','Royal Flush'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let S=null,REC=0,LEVEL='mittel',RISKY=false;try{const o=JSON.parse(localStorage.getItem('pk_set')||'{}');LEVEL=o.level||'mittel';RISKY=!!o.risk;}catch(_){}
+let S=null,REC=0,LEVEL='mittel',RISKY=false,SHOWBOT=false;try{const o=JSON.parse(localStorage.getItem('pk_set')||'{}');LEVEL=o.level||'mittel';RISKY=!!o.risk;SHOWBOT=!!o.show;}catch(_){}
 const TUT=/tutorial=1/.test(location.search);if(TUT)LEVEL='leicht';
-const RISK=()=>LEVEL==='schwer'?2:1;const savePk=()=>{try{localStorage.setItem('pk_set',JSON.stringify({level:LEVEL,risk:RISKY}));}catch(_){}};
+const RISK=()=>LEVEL==='schwer'?2:1;const savePk=()=>{try{const o=JSON.parse(localStorage.getItem('pk_set')||'{}');o.level=LEVEL;o.risk=RISKY;localStorage.setItem('pk_set',JSON.stringify(o));}catch(_){}};
 const RK=()=>'pk_rec_'+LEVEL;try{const old=localStorage.getItem('pk_rec');if(old&&!localStorage.getItem('pk_rec_mittel'))localStorage.setItem('pk_rec_mittel',old);localStorage.removeItem('pk_rec');REC=+localStorage.getItem(RK())||0;}catch(_){}
 
 // ---------- Handbewertung: [Rang, Tiebreaker...] ----------
@@ -130,17 +131,23 @@ function botKeepSeer(h,myKept,unseen,N=220){const shuffle=a=>{for(let i=a.length
     if(w>bv){bv=w;best=keep;}}
   return best;}
 
+// Bot-Tausch vorher anzeigen: Plan zu deiner aktuellen Auswahl berechnen (wird beim Tauschen genau so ausgeführt)
+let planT=0;
+function planBot(now){if(!SHOWBOT||TUT||!S||S.phase!=='draw')return;clearTimeout(planT);
+  const run=()=>{if(S.phase!=='draw')return;const kept=S.me.filter((c,i)=>!S.mark.has(i)),key=kept.map(c=>c.id).join(',');
+    if(S.planKey===key&&S.plan)return;S.plan=LEVEL!=='leicht'?botKeepSeer(S.bot,kept,S.deck.slice()):botKeep(S.bot);S.planKey=key;render();};
+  if(now||LEVEL==='leicht')run();else planT=setTimeout(run,120);}
 // ---------- Anzeige ----------
 function cardEl(c,up=true){const d=document.createElement('div');if(!up){d.className='card back';return d;}
   d.className='card'+(c.s>=2?' red':'');d.innerHTML=`<div class="ci">${RN[c.r]}<span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
 function render(){const me=$('me'),bot=$('bot');me.innerHTML='';bot.innerHTML='';
   S.me.forEach((c,i)=>{const e=cardEl(c);if(S.mark.has(i))e.classList.add('mark');if(S.phase==='done'&&S.win0&&S.win0.includes(c))e.classList.add('win');
-    e.onclick=()=>{if(S.phase!=='draw')return;if(TUT&&TS().need!=='mark'){tmsg(TS().need==='go'?'Tippe jetzt auf TAUSCHEN.':'Lies erst den Hinweis.');return;}S.mark.has(i)?S.mark.delete(i):S.mark.add(i);render();if(TUT)tutCheckMark(c);};me.appendChild(e);});
-  S.bot.forEach(c=>{const e=cardEl(c,S.phase==='done');if(S.phase==='done'&&S.win1&&S.win1.includes(c))e.classList.add('win');bot.appendChild(e);});
+    e.onclick=()=>{if(S.phase!=='draw')return;if(TUT&&TS().need!=='mark'){tmsg(TS().need==='go'?'Tippe jetzt auf TAUSCHEN.':'Lies erst den Hinweis.');return;}S.mark.has(i)?S.mark.delete(i):S.mark.add(i);render();planBot();if(TUT)tutCheckMark(c);};me.appendChild(e);});
+  S.bot.forEach(c=>{const e=cardEl(c,S.phase==='done');if(S.phase==='draw'&&S.plan&&!S.plan.includes(c))e.classList.add('bswap');if(S.phase==='done'&&S.win1&&S.win1.includes(c))e.classList.add('win');bot.appendChild(e);});
   $('chips').textContent=`🪙 ${S.chips}`;$('info').textContent=`Rekord: ${Math.max(REC,S.best)}`;
   drawBet();
   $('meLbl').innerHTML=S.me.length===5&&S.phase!=='busy'?`Du hast: <b>${HN[evalHand(S.me)[0]]}</b>`:'';
-  $('botLbl').innerHTML=S.phase==='done'?`Bot hat: <b>${HN[evalHand(S.bot)[0]]}</b>`:S.botSwap!=null?`Bot tauscht ${S.botSwap} Karte${S.botSwap===1?'':'n'}`:'Bot';
+  $('botLbl').innerHTML=S.phase==='done'?`Bot hat: <b>${HN[evalHand(S.bot)[0]]}</b>`:S.botSwap!=null?`Bot tauscht ${S.botSwap} Karte${S.botSwap===1?'':'n'}`:S.phase==='draw'&&S.plan?(S.plan.length===5?'Bot tauscht keine Karte':`Bot tauscht ${5-S.plan.length} Karte${5-S.plan.length===1?'':'n'}`):'Bot';
   $('bGo').textContent=S.phase==='draw'?(S.mark.size?'TAUSCHEN':'BEHALTEN'):'NÄCHSTE RUNDE';$('bGo').classList.toggle('sm',S.phase!=='draw');$('bGo').disabled=S.phase==='busy';}
 async function fly(el,from,to,ms=260){el.classList.add('fly');document.body.appendChild(el);const k=f=>({left:f.left+'px',top:f.top+'px',width:f.width+'px',height:f.height+'px'});Object.assign(el.style,k(from));
   try{await el.animate([k(from),k(to)],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished;}catch(_){}el.remove();}
@@ -148,18 +155,18 @@ const deckRect=()=>{const r=$('mid').getBoundingClientRect();return{left:r.left+
 
 // ---------- Ablauf ----------
 function newDeck(){if(TUT)return tutDeck();const d=[];let id=0;for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({id:id++,s,r});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}return d;}
-async function deal(){S.deck=newDeck();S.me=[];S.bot=[];S.mark=new Set();S.botSwap=null;S.win0=S.win1=null;S.phase='busy';S.bet=Math.min(S.bet||1,S.chips);$('result').textContent='';render();
+async function deal(){S.deck=newDeck();S.me=[];S.bot=[];S.mark=new Set();S.botSwap=null;S.plan=null;S.win0=S.win1=null;S.phase='busy';S.bet=Math.min(S.bet||1,S.chips);$('result').textContent='';render();
   for(let i=0;i<5;i++){S.me.push(S.deck.pop());S.bot.push(S.deck.pop());}render();
   const els=[...$('me').children,...$('bot').children];els.forEach(e=>e.style.visibility='hidden');
   for(let i=0;i<5;i++){for(const row of ['me','bot']){const e=$(row).children[i];await fly(cardEl(null,false),deckRect(),e.getBoundingClientRect(),140);e.style.visibility='';}}
-  S.phase='draw';render();if(TUT)tutShow();}
+  S.phase='draw';S.plan=null;planBot(true);render();if(TUT)tutShow();}
 async function go(){if(S.phase==='done'){if(S.chips<=0)return;return deal();}if(S.phase!=='draw')return;if(TUT&&TS().need!=='go'){tmsg(TS().need==='mark'?'Markiere erst die drei Karten.':'Lies erst den Hinweis.');return;}if(TUT)$('coach').classList.remove('on'),tutHl(true);S.phase='busy';
   // deine Karten tauschen
   const idx=[...S.mark].sort((a,b)=>a-b);S.kept=S.me.filter((c,i)=>!S.mark.has(i));S.unseen=S.deck.slice();S.mark=new Set();render();
   for(const i of idx){const e=$('me').children[i];await fly(cardEl(S.me[i]),e.getBoundingClientRect(),deckRect(),160);S.me[i]=S.deck.pop();render();
     const n=$('me').children[i];n.style.visibility='hidden';await fly(cardEl(S.me[i]),deckRect(),n.getBoundingClientRect(),180);n.style.visibility='';}
   // Bot tauscht
-  await sleep(300);const keep=LEVEL!=='leicht'?botKeepSeer(S.bot,S.kept,S.unseen):botKeep(S.bot);const sw=S.bot.map((c,i)=>keep.includes(c)?-1:i).filter(i=>i>=0);S.botSwap=sw.length;render();
+  await sleep(300);const keep=S.plan&&S.planKey===S.kept.map(c=>c.id).join(',')?S.plan:LEVEL!=='leicht'?botKeepSeer(S.bot,S.kept,S.unseen):botKeep(S.bot);S.plan=null;const sw=S.bot.map((c,i)=>keep.includes(c)?-1:i).filter(i=>i>=0);S.botSwap=sw.length;render();
   for(const i of sw){const e=$('bot').children[i];await fly(cardEl(null,false),e.getBoundingClientRect(),deckRect(),140);S.bot[i]=S.deck.pop();
     await fly(cardEl(null,false),deckRect(),e.getBoundingClientRect(),140);}
   await sleep(400);
