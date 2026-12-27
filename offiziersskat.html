@@ -117,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
  <p style="font-size:13px;color:#9bb">Die 4 Buben sind immer Trumpf. Du spielst den ersten Stich aus und brauchst mindestens 61 Augen.</p></div></div>
 <div id="announce"><div class="box2"><div class="t">Der Bot wählt Trumpf:</div><div class="s" id="annSym"></div><div class="n" id="annName"></div></div></div>
 <div class="ov" id="ovEnd"><div class="box"><h2 id="endTitle"></h2><div id="endBody"></div><div class="btns" id="endBtns"></div></div></div>
-<div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Offiziersskat-Menü fortgesetzt werden.</p><div class="btns"><button class="ib" id="bRules2">Regeln</button><button class="ib" id="bQuit">Zum Offiziersskat-Menü</button><button class="ib" id="bClose">Weiterspielen</button></div></div></div>
+<div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Offiziersskat-Menü fortgesetzt werden.</p><div class="btns"><button class="ib" id="bRestart">Neues Spiel</button><button class="ib" id="bQuit">Zum Offiziersskat-Menü</button><button class="ib" id="bClose">Weiterspielen</button></div></div></div>
 <div class="ov" id="ovRules"><div class="box rules"><h2>Offiziersskat – Regeln</h2>
  <h3>Karten</h3><ul><li>32 Karten, 2 Spieler. Jeder hat 8 Stapel: unten 1 verdeckte, oben 1 offene Karte.</li><li>Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2, 9/8/7 = 0. Zusammen 120.</li></ul>
  <h3>Trumpf</h3><ul><li>Nach den ersten 4 Stapeln wählt der Ansager die Trumpffarbe (♣, ♠, ♥ oder ♦).</li><li>Die 4 Buben sind immer die höchsten Trümpfe (♣ > ♠ > ♥ > ♦), danach die Trumpffarbe: A, 10, K, D, 9, 8, 7.</li><li>Der Ansager wechselt jedes Spiel.</li></ul>
@@ -446,7 +446,8 @@ document.querySelectorAll('#ovTrump [data-t]').forEach(b=>b.onclick=()=>{if(!TRU
 
 $('bMenu').onclick=()=>$('ovMenu').classList.add('on');$('bClose').onclick=()=>$('ovMenu').classList.remove('on');
 $('bQuit').onclick=()=>{$('ovMenu').classList.remove('on');exitToMenu();};
-const openRules=()=>$('ovRules').classList.add('on');$('bRules2').onclick=()=>{$('ovMenu').classList.remove('on');openRules();};
+const openRules=()=>$('ovRules').classList.add('on');{const b=document.getElementById('bRestart');if(TUT)b.hidden=true;b.onclick=()=>{try{parent.restartGame&&parent.restartGame('sk');}catch(_){}};}
+
 $('bRulesClose').onclick=()=>$('ovRules').classList.remove('on');
 function newSeries(){clearSave();seriesOver=false;gameNo=0;score=[0,0];firstDecl=Math.random()<0.5?0:1;runGame();}
 // Start: ?resume=1 setzt das gespeicherte Spiel fort, sonst neue Partie

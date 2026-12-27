@@ -472,7 +472,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 <div class="ov" id="ovStReset"><div class="box"><h2>Statistiken zurücksetzen?</h2><p>Alle gespielten und gewonnenen Spiele sowie die Poker-Rekorde werden gelöscht. Das kann nicht rückgängig gemacht werden. Laufende Spielstände bleiben erhalten.</p>
  <button class="ib big main" id="bStResetYes">Zurücksetzen</button><button class="ib big" id="bStResetNo">Abbrechen</button></div></div>
 <div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Rommé-Menü fortgesetzt werden.</p>
- <div class="btns"><button class="ib" id="bRules2">Regeln</button><button class="ib" id="bToMenu">Zum Rommé-Menü</button><button class="ib" id="bMenuClose">Weiterspielen</button></div></div></div>
+ <div class="btns"><button class="ib" id="bRestart">Neues Spiel</button><button class="ib" id="bToMenu">Zum Rommé-Menü</button><button class="ib" id="bMenuClose">Weiterspielen</button></div></div></div>
 <div class="ov" id="ovScore"><div class="box"><h2 id="scoreTitle">Punkte</h2><div id="scoreTbl"></div><div class="btns" id="scoreBtns"></div></div></div>
 <script>
 // ===== Rommé Engine + Bots =====
@@ -1754,6 +1754,8 @@ $('bSettings').onclick=()=>{langSegDraw();$('musSw').classList.toggle('on',MUS.o
 $('musSw').onclick=()=>{MUS.setOn(!MUS.on);$('musSw').classList.toggle('on',MUS.on);};
 $('musVol').oninput=e=>{MUS.setVol(e.target.value/100);$('musPct').textContent=e.target.value+' %';};
 $('bSetClose').onclick=()=>$('ovSet').classList.remove('on');
+window.restartGame=function(g){const M={sk:['skWrap','sk_save',skOpenGame],pat:['patWrap','pat_save',patOpenGame],mm:['mmWrap','mm_save',mmOpenGame],pr:['prWrap','pr_save',prOpenGame],sol:['solWrap','sol_save',solOpenGame],pk:['pkWrap','pk_save',pkOpenGame]}[g];if(!M)return;
+  $(M[0]).innerHTML='';try{localStorage.removeItem(M[1]);}catch(_){}M[2](false);};
 $('ovSet').addEventListener('click',e=>{if(e.target===e.currentTarget)$('ovSet').classList.remove('on');});
 // Safe-Area-Ränder mit abdunkeln, wenn im Spiel ein Pop-up offen ist
 setInterval(()=>{for(const id of ['skWrap','patWrap','mmWrap','prWrap','solWrap','pkWrap']){const w=$(id);if(!w.classList.contains('on')){w.style.background='';continue;}
@@ -1776,7 +1778,8 @@ $('bResume').onclick=()=>{try{G=decG(localStorage.getItem('romme_save'));}catch(
 $('bTut').onclick=()=>startTutorial();
 const ov=(id,on)=>$(id).classList.toggle('on',on);
 $('bRules').onclick=()=>{ov('scrRules',true);$('scrRules').scrollTop=0;};
-$('bRules2').onclick=()=>{ov('ovMenu',false);ov('scrRules',true);$('scrRules').scrollTop=0;};
+$('bRestart').onclick=()=>{ov('ovMenu',false);start();saveGame();};
+$('bMenu').addEventListener('click',()=>{$('bRestart').hidden=!!TUT;});
 $('bRulesClose').onclick=()=>ov('scrRules',false);
 $('bAdv').onclick=()=>ov('ovAdv',true);$('bAdvClose').onclick=()=>ov('ovAdv',false);
 $('bToMenu').onclick=()=>{$('ovMenu').classList.remove('on');if(TUT){tutExit();return;}saveGame();openRommeMenu();};
