@@ -1149,6 +1149,7 @@ function renderHand(){const p=humanP(),hand=$('myhand');const n=p.hand.length,g=
   for(const [id,d] of handEls)if(!keep.has(id)){d.remove();handEls.delete(id);}}
 function idxAtX(x){const p=humanP(),g=handGeom(p.hand.length);const r=$('myhand').getBoundingClientRect();const lx=x-r.left-g.left0;
   if(g.step===0)return 0;return Math.max(0,Math.min(g.n-1,Math.floor(lx/g.step)));}
+function idxAtVis(x){const els=[...$('myhand').querySelectorAll('.hc[data-i]')];let best=0;for(const el of els){const r=el.getBoundingClientRect();if(r.left<=x)best=Math.max(best,+el.dataset.i);}return best;}
 function insAtX(x){const p=humanP(),g=handGeom(p.hand.length);const r=$('myhand').getBoundingClientRect();const lx=x-r.left-g.left0;
   if(g.step===0)return lx>g.cw/2?1:0;return Math.max(0,Math.min(g.n,Math.round(lx/g.step)));}
 
@@ -1167,12 +1168,14 @@ function dropTarget(x,y){const el=document.elementFromPoint(x,y);if(!el)return n
   return null;}
 const HW=$('handWrap');
 HW.addEventListener('pointerdown',e=>{const el=e.target.closest('.hc[data-i]');if(!el)return;e.preventDefault();
-  const i0=idxAtX(e.clientX);
+  const i0=+el.dataset.i;
   drag={start:i0,cur:i0,x0:e.clientX,y0:e.clientY,level:1,slot:null,pid:e.pointerId};
   try{HW.setPointerCapture(e.pointerId);}catch(_){}renderHand();});
 HW.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const p=humanP();const dy=drag.y0-e.clientY;
   const top=HW.getBoundingClientRect().top;
-  if(drag.level===1){if(dy>30)drag.level=2;else if(dy<22)drag.cur=idxAtX(e.clientX);}
+  if(drag.level===1){if(dy>30)drag.level=2;else if(dy<22){// wie Präsident: erst ab 26 px seitlich, 14 px Spielraum an den Grenzen
+    const dx=e.clientX-drag.x0;drag.cur=Math.abs(dx)<26?drag.start:idxAtVis(e.clientX-Math.sign(dx)*14);
+    if(Math.sign(drag.cur-drag.start)&&Math.sign(drag.cur-drag.start)!==Math.sign(dx))drag.cur=drag.start;}}
   if(drag.level>=2)drag.level=e.clientY<top-10?3:2;
   const sel=selRange();
   if(drag.level===2){drag.slot=blockSlot(e.clientX,sel[1]-sel[0]+1);$('ghost').innerHTML='';clearDrop();}
