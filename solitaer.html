@@ -150,7 +150,7 @@ function tryMove(pk,tg){if(!tg)return false;const c=pk.cards[0];
   const bf=capture();if(pk.ghost)pk.ghost.forEach((r,i)=>bf.set(String(pk.cards[i].id),r));
   push();const a=srcArr(pk.from);a.splice(a.length-pk.cards.length,pk.cards.length);
   (tg.kind==='f'?G.found[tg.i]:G.tab[tg.i]).push(...pk.cards);flipTops();moves++;render();flip(bf);
-  if(TUT)setTimeout(tutNext,260);
+  HAP('card');if(TUT)setTimeout(tutNext,260);
   if(won()){clearSave();if(!TUT){stAdd('sol',CFG.level,2);if(moves<100)ACH('sol_fast');ACHC();}}if(won())setTimeout(()=>{$('winTxt').textContent=`In ${moves} Zügen gelöst.`;$('ovWin').classList.add('show');},400);return true;}
 T.addEventListener('pointerdown',e=>{if(!G)return;
   if(e.target.closest('#stockSlot,#stockCard')){drawStock();return;}
@@ -200,6 +200,8 @@ const TSTEPS=[
  {need:'move',c:ID(0,2),to:['f',0],t:'Die <b>♣3</b> passt auf die Ablage. Bring sie hin.'},
  {need:'end',t:'Super! So geht es weiter, bis alle Karten oben liegen. Ist der Stapel leer, tippst du auf ↻ und gehst ihn nochmal durch. Bei <b>Leicht</b> deckst du 1 Karte auf, bei <b>Mittel</b> 3, bei <b>Schwer</b> 3 ohne Zurück-Knopf. Viel Spaß!'}];
 const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+const HAP=k=>{try{const f=(parent!==window&&parent.hap)||window.hap;if(f)f(k);else if(navigator.vibrate&&(localStorage.getItem('vib')||'1')==='1')navigator.vibrate(k==='tick'?4:8);}catch(_){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.ib'))HAP('tap');},true);
 function tutShow(){const st=TS();if(st.need==='end')ACH('tut_sol');$('coachTxt').innerHTML=st.t;
   $('coachNext').style.display=st.need==='next'||st.need==='end'?'':'none';$('coachNext').textContent=st.need==='end'?'Fertig':'Weiter';
   $('coachX').style.display=st.need==='end'?'none':'';$('coach').classList.add('on');tutHl();}

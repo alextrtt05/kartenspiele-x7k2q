@@ -313,7 +313,7 @@ const SPD=()=>S.out.includes(0)?0.35:1;
 const view=()=>({hands:S.hands,trick:S.trick,out:S.out,passed:S.passed,unseen,rev:!!S.rev,cant:S.cant});
 function botMove(p){if(TUT){const m=TBOT.shift();return m&&m[1]?{cards:m[1].map(([su,v])=>S.hands[p].find(c=>c.s===su&&c.v===v))}:null;}const v=view();return CFG.level==='leicht'?prEasy(v,p):CFG.level==='schwer'?prHard(v,p):prSmart(v,p,false);}
 function nextAct(p){let q=p;for(let i=0;i<4;i++){q=(q+1)%4;if(!S.out.includes(q))return q;}return p;}
-async function doPlay(p,cards,from,nofly){const g0=gen;if(p===0)pend=[];for(const c of cards)S.hands[p].splice(S.hands[p].indexOf(c),1);sel.clear();
+async function doPlay(p,cards,from,nofly){if(p===0)HAP('card');const g0=gen;if(p===0)pend=[];for(const c of cards)S.hands[p].splice(S.hands[p].indexOf(c),1);sel.clear();
   const cb0=prCombo(cards),v=cb0.v;render();if(!nofly){await fly(cardEl(cards[0]),from||seatRect(p),$('trick').getBoundingClientRect(),280*SPD());if(g0!==gen)return;}
   S.played.push(...cards);S.trick={kind:cb0.kind,n:cards.length,v,last:p,cards};
   if(PR_REV&&cb0.kind==='set'&&cards.length>=4){S.rev=!S.rev;if(p===0&&!TUT)ACH('pr_rev');S.hands[0].sort((a,b)=>prEv(a.v,S.rev)-prEv(b.v,S.rev)||a.s-b.s);bubbleAt('center',S.rev?'Revolution! 3 ist jetzt am stärksten':'Revolution zurückgedreht');}
@@ -430,6 +430,8 @@ HW.addEventListener('pointerup',endDrag);HW.addEventListener('pointercancel',end
 const PL=[3,2,1,0];
 const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
 const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+const HAP=k=>{try{const f=(parent!==window&&parent.hap)||window.hap;if(f)f(k);else if(navigator.vibrate&&(localStorage.getItem('vib')||'1')==='1')navigator.vibrate(k==='tick'?4:8);}catch(_){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.ib'))HAP('tap');},true);
 function end(){if(!TUT){const won=S.out[0]===0;stAdd('pr',CFG.level,won);S.pstreak=won?(S.pstreak||0)+1:0;if(S.pstreak>=5)ACH('pr_dyn');if(won&&S.prev&&S.prev[3]===0)ACH('pr_teller');ACHC();}const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
   const NR=+CFG.rounds||0,last=NR&&S.round>=NR;let pod='';
   $('endTitle').innerHTML=`<h2 style="text-align:center">Runde ${S.round}${NR?'/'+NR:''}: Du bist ${TITLE[S.out.indexOf(0)]}</h2>`;

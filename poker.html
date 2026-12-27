@@ -142,7 +142,7 @@ function cardEl(c,up=true){const d=document.createElement('div');if(!up){d.class
   d.className='card'+(c.s>=2?' red':'');d.innerHTML=`<div class="ci">${RN[c.r]}<span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
 function render(){const me=$('me'),bot=$('bot');me.innerHTML='';bot.innerHTML='';
   S.me.forEach((c,i)=>{const e=cardEl(c);if(S.mark.has(i))e.classList.add('mark');if(S.phase==='done'&&S.win0&&S.win0.includes(c))e.classList.add('win');
-    e.onclick=()=>{if(S.phase!=='draw')return;if(TUT&&TS().need!=='mark'){tmsg(TS().need==='go'?'Tippe jetzt auf TAUSCHEN.':'Lies erst den Hinweis.');return;}S.mark.has(i)?S.mark.delete(i):S.mark.add(i);render();planBot();if(TUT)tutCheckMark(c);};me.appendChild(e);});
+    e.onclick=()=>{if(S.phase!=='draw')return;if(TUT&&TS().need!=='mark'){tmsg(TS().need==='go'?'Tippe jetzt auf TAUSCHEN.':'Lies erst den Hinweis.');return;}S.mark.has(i)?S.mark.delete(i):S.mark.add(i);HAP('tick');render();planBot();if(TUT)tutCheckMark(c);};me.appendChild(e);});
   S.bot.forEach(c=>{const e=cardEl(c,S.phase==='done');if(S.phase==='draw'&&S.plan&&!S.plan.includes(c))e.classList.add('bswap');if(S.phase==='done'&&S.win1&&S.win1.includes(c))e.classList.add('win');bot.appendChild(e);});
   $('chips').textContent=`🪙 ${S.chips}`;$('info').textContent=`Rekord: ${Math.max(REC,S.best)}`;
   drawBet();
@@ -156,6 +156,8 @@ const deckRect=()=>{const r=$('mid').getBoundingClientRect();return{left:r.left+
 // ---------- Ablauf ----------
 function newDeck(){if(TUT)return tutDeck();const d=[];let id=0;for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({id:id++,s,r});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}return d;}
 const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+const HAP=k=>{try{const f=(parent!==window&&parent.hap)||window.hap;if(f)f(k);else if(navigator.vibrate&&(localStorage.getItem('vib')||'1')==='1')navigator.vibrate(k==='tick'?4:8);}catch(_){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.ib'))HAP('tap');},true);
 async function deal(){if(!TUT)ACH('played_pk');S.deck=newDeck();S.me=[];S.bot=[];S.mark=new Set();S.botSwap=null;S.plan=null;S.win0=S.win1=null;S.phase='busy';S.bet=Math.min(S.bet||1,S.chips);$('result').textContent='';render();
   for(let i=0;i<5;i++){S.me.push(S.deck.pop());S.bot.push(S.deck.pop());}render();
   const els=[...$('me').children,...$('bot').children];els.forEach(e=>e.style.visibility='hidden');
@@ -199,7 +201,7 @@ function drawBet(){const W=$('betWrap');if(!W.querySelector('.bn'))for(let v=1;v
   W.addEventListener('pointerdown',e=>{if(!S||S.phase!=='draw')return;e.preventDefault();cancelAnimationFrame(wAnim);W.setPointerCapture(e.pointerId);
     wActive=true;y0=e.clientY;p0=wPos=S.bet;last=S.bet;drawBet();});
   W.addEventListener('pointermove',e=>{if(!wActive)return;const mx=Math.min(5,Math.max(1,S.chips));
-    wPos=Math.max(1,Math.min(mx,p0+(e.clientY-y0)/ITEM));const r=Math.round(wPos);if(r!==last){last=r;if(navigator.vibrate)navigator.vibrate(6);}drawBet();});
+    wPos=Math.max(1,Math.min(mx,p0+(e.clientY-y0)/ITEM));const r=Math.round(wPos);if(r!==last){last=r;HAP('tick');}drawBet();});
   const up=()=>{if(!wActive)return;const to=Math.round(wPos),from=wPos,t0=performance.now();S.bet=to;if(TUT&&TS().need==='bet'&&to===2)setTimeout(()=>{tStep++;tutShow();},250);
     const f=t=>{const k=Math.min(1,(t-t0)/180);wPos=from+(to-from)*(1-Math.pow(1-k,3));drawBet();if(k<1)wAnim=requestAnimationFrame(f);else{wActive=false;drawBet();}};wAnim=requestAnimationFrame(f);};
   W.addEventListener('pointerup',up);W.addEventListener('pointercancel',up);}

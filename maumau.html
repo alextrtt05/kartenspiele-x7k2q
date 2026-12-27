@@ -242,7 +242,7 @@ function save(){if(TUT)return;try{if(S&&(!S.over||S.between))localStorage.setIte
 function clearSave(){try{localStorage.removeItem('mm_save');}catch(_){}}
 function exitToMenu(){save();gen++;if(window.parent!==window)window.parent.postMessage({mm:'exit'},'*');else location.reload();}
 // ---------- Spielablauf ----------
-async function playCard(p,c,from,w){if(TUT&&p===0)tutDone();LACKS[p].delete(c.s);const g0=gen;const H=S.hands[p];H.splice(H.indexOf(c),1);
+async function playCard(p,c,from,w){if(p===0)HAP('card');if(TUT&&p===0)tutDone();LACKS[p].delete(c.s);const g0=gen;const H=S.hands[p];H.splice(H.indexOf(c),1);
   from=from||seatRect(p);render();
   await fly(cardEl(c),from,$('pile').getBoundingClientRect(),p===0?200:330);if(g0!==gen)return;
   S.pile.push(c);S.wish=null;render();
@@ -334,6 +334,8 @@ const PL=[3,2,1,0];
 const NR=()=>+CFG.rounds||0;
 const stAdd=(k,lv,w)=>{try{const key='st_'+k+'_'+lv,o=JSON.parse(localStorage.getItem(key)||'{"g":0,"w":0}');o.g+=w===2?0:1;if(w)o.w++;localStorage.setItem(key,JSON.stringify(o));}catch(_){}};
 const ACH=id=>{try{if(parent!==window&&parent.achUnlock)parent.achUnlock(id);}catch(_){}};const ACHC=()=>{try{if(parent!==window&&parent.achCheck)parent.achCheck();}catch(_){}};
+const HAP=k=>{try{const f=(parent!==window&&parent.hap)||window.hap;if(f)f(k);else if(navigator.vibrate&&(localStorage.getItem('vib')||'1')==='1')navigator.vibrate(k==='tick'?4:8);}catch(_){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.ib'))HAP('tap');},true);
 function end(){if(!TUT){stAdd('mm',CFG.level,S.out[0]===0);ACHC();}const pts=[0,0,0,0];S.out.forEach((p,i)=>pts[p]=PL[i]);pts.forEach((v,p)=>S.scores[p]+=v);
   const last=NR()&&S.round>=NR(),myPl=S.out.indexOf(0)+1;
   $('endTitle').textContent=`Du bist ${myPl}. – Runde ${S.round}${NR()?'/'+NR():''}`;

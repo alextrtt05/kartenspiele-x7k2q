@@ -118,7 +118,9 @@ async function draw(){if(busy||over||!G.deck.length)return;if(TUT&&TS().need!=='
   el.style.visibility='';f.remove();busy=false;render();check();tutDid('draw');}
 
 const legalMid=i=>{const P=G.piles;if(TUT&&!(TS().need==='merge'&&TS().i===i))return false;return i>0&&i<P.length-1&&match(tp(P[i-1]),tp(P[i+1]));};
-function nope(i,el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+const HAP=k=>{try{const f=(parent!==window&&parent.hap)||window.hap;if(f)f(k);else if(navigator.vibrate&&(localStorage.getItem('vib')||'1')==='1')navigator.vibrate(k==='tick'?4:8);}catch(_){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.ib'))HAP('tap');},true);
+function nope(i,el){HAP('tick');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
   if(TUT){msg(TS().need==='merge'?'Nicht diese Karte. Lies den Hinweis im Kasten.':'Folge erst dem Hinweis im Kasten.');return;}
   const P=G.piles;msg(i===0||i===P.length-1?'Nur die mittlere von drei Karten darf gelegt werden.':'Die beiden äußeren Karten passen nicht zusammen.');}
 async function tapPile(i,el){if(busy||over)return;if(!legalMid(i))return nope(i,el);await merge(i,el,null);}
@@ -133,7 +135,7 @@ function dragStart(e,i,el){if(busy||over)return;const r=el.getBoundingClientRect
     const gr=g.getBoundingClientRect();try{await g.animate([{left:gr.left+'px',top:gr.top+'px'},{left:r.left+'px',top:r.top+'px'}],{duration:180,easing:'ease-out',fill:'forwards'}).finished;}catch(_){}
     g.remove();el.classList.remove('drag');const left=$('row').children[i-1];if(left){const q=left.getBoundingClientRect();if(ev.clientX>q.left-10&&ev.clientX<q.right+10&&ev.clientY>q.top-10&&ev.clientY<q.bottom+10)nope(i,el);}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
-async function merge(i,el,g){const P=G.piles;
+async function merge(i,el,g){HAP('card');const P=G.piles;
   busy=true;HIST.push(snap());clearHint();
   const piles=[...$('row').children],old=new Map(piles.map(p=>[p.dataset.k,p.getBoundingClientRect()]));
   const fr=(g||el).getBoundingClientRect(),to=piles[i-1].getBoundingClientRect();

@@ -274,7 +274,9 @@ const msg=t=>$('msg').textContent=t;
 // Zustand vor dem Umdrehen anzeigen (verdeckte Karte liegt noch unten)
 function renderPreFlip(res){for(const f of res.flips){const pl=S.piles[f.p][f.pi];pl.down=pl.up;pl.up=null;}render();
   for(const f of res.flips){const pl=S.piles[f.p][f.pi];pl.up=pl.down;pl.down=null;}}
-async function playCard(p,c,fromRect){const i=S.piles[p].findIndex(x=>x.up===c);const pe=pileEl(p,i).querySelector('.up');
+const HAP=k=>{try{const f=(parent!==window&&parent.hap)||window.hap;if(f)f(k);else if(navigator.vibrate&&(localStorage.getItem('vib')||'1')==='1')navigator.vibrate(k==='tick'?4:8);}catch(_){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.ib'))HAP('tap');},true);
+async function playCard(p,c,fromRect){if(p===HUMAN)HAP('card');const i=S.piles[p].findIndex(x=>x.up===c);const pe=pileEl(p,i).querySelector('.up');
   const from=fromRect||pe.getBoundingClientRect();pe.style.visibility='hidden';
   const slot=$('slot'+p).getBoundingClientRect();const to={left:slot.left,top:slot.top,width:72,height:103};
   const f=cardEl(c);f.classList.add('fly');f.style.setProperty('--cw',from.width+'px');f.style.setProperty('--ch',from.height+'px');document.body.appendChild(f);
