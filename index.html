@@ -1754,6 +1754,11 @@ $('bSettings').onclick=()=>{langSegDraw();$('musSw').classList.toggle('on',MUS.o
 $('musSw').onclick=()=>{MUS.setOn(!MUS.on);$('musSw').classList.toggle('on',MUS.on);};
 $('musVol').oninput=e=>{MUS.setVol(e.target.value/100);$('musPct').textContent=e.target.value+' %';};
 $('bSetClose').onclick=()=>$('ovSet').classList.remove('on');
+$('ovSet').addEventListener('click',e=>{if(e.target===e.currentTarget)$('ovSet').classList.remove('on');});
+// Safe-Area-Ränder mit abdunkeln, wenn im Spiel ein Pop-up offen ist
+setInterval(()=>{for(const id of ['skWrap','patWrap','mmWrap','prWrap','solWrap','pkWrap']){const w=$(id);if(!w.classList.contains('on')){w.style.background='';continue;}
+  let col='';try{const d=w.querySelector('iframe').contentDocument;for(const o of d.querySelectorAll('.ov')){const cs=getComputedStyle(o);if(cs.display!=='none'&&cs.visibility!=='hidden'){const m=cs.backgroundColor.match(/[\d.]+/g);if(m&&m.length>=3){const a=m.length>3?+m[3]:1;if(a>0){const mix=(c,k)=>Math.round(c*(1-a)+(+m[k])*a);col=`rgb(${mix(0x1e,0)},${mix(0x3d,1)},${mix(0x2a,2)})`;}}break;}}}catch(_){}
+  w.style.background=col;}},120);
 $('bLegal').onclick=()=>{$('bLegal').href='https://alextrtt05.github.io/kartenspiele-info/'+(curLang()==='en'?'#en':'');};
 $('bStReset').onclick=()=>$('ovStReset').classList.add('on');$('bStResetNo').onclick=()=>$('ovStReset').classList.remove('on');
 $('bStResetYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>/^st_|^pk_rec/.test(k)||k==='pat_stats').forEach(k=>localStorage.removeItem(k));}catch(_){}
