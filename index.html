@@ -202,6 +202,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 /* Spielmenüs */
 .scr.hub{justify-content:flex-start;overflow:hidden}
 .hub .hdr{margin-bottom:0}
+.hub .hdr>.ib:first-child{font-size:30px;line-height:1;width:48px;height:48px;padding:0 0 4px;display:flex;align-items:center;justify-content:center;border-radius:12px}
 .hstage{flex:1;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;position:relative}
 .hglow{position:absolute;left:50%;top:44%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0%,transparent 65%);opacity:.22;pointer-events:none}
 .hfan{position:relative;width:260px;height:190px;flex:none;transition:margin-bottom .5s}
@@ -472,7 +473,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#1e3d2a;color:#eee;font-s
 <div class="ov" id="ovStReset"><div class="box"><h2>Statistiken zurücksetzen?</h2><p>Alle gespielten und gewonnenen Spiele sowie die Poker-Rekorde werden gelöscht. Das kann nicht rückgängig gemacht werden. Laufende Spielstände bleiben erhalten.</p>
  <button class="ib big main" id="bStResetYes">Zurücksetzen</button><button class="ib big" id="bStResetNo">Abbrechen</button></div></div>
 <div class="ov" id="ovMenu"><div class="box"><h2>Menü</h2><p style="font-size:14px;color:#9bb">Das Spiel wird gespeichert und kann im Rommé-Menü fortgesetzt werden.</p>
- <div class="btns"><button class="ib" id="bRestart">Neues Spiel</button><button class="ib" id="bToMenu">Zum Rommé-Menü</button><button class="ib" id="bMenuClose">Weiterspielen</button></div></div></div>
+ <button class="ib big main" id="bMenuClose">Weiterspielen</button><button class="ib big" id="bRestart">Neues Spiel</button><button class="ib big" id="bToMenu">Zum Rommé-Menü</button></div></div>
 <div class="ov" id="ovScore"><div class="box"><h2 id="scoreTitle">Punkte</h2><div id="scoreTbl"></div><div class="btns" id="scoreBtns"></div></div></div>
 <script>
 // ===== Rommé Engine + Bots =====
@@ -1906,9 +1907,11 @@ achCount();setTimeout(()=>window.achCheck(),500);
  // Tiefe > 0: es gibt etwas, wohin man zurück kann
  const deep=()=>!!(openWrap()||openOv()||openRules()||!hubOn()||hubOn().id!=='scrHome');
  function back(){const w=openWrap();
-   if(w){const f=w.querySelector('iframe');try{const d=f.contentDocument,o=d&&[...d.querySelectorAll('.ov.show')].pop();
-       if(o){o.classList.remove('show');return;}f.contentWindow.exitToMenu();}catch(_){w.classList.remove('on');w.innerHTML='';}return;}
-   const o=openOv();if(o){o.classList.remove('on');return;}
+   if(w){const f=w.querySelector('iframe');try{const d=f.contentDocument,o=d&&[...d.querySelectorAll('.ov.show,#ovEnd.on,#ovMenu.on,#ovRules.on')].pop();
+       if(o&&/^ov(End|Win|Over)$/.test(o.id)){const mb=[...o.querySelectorAll('button')].find(x=>/^b(End|Win|Over)Menu$/.test(x.id)||/men(ü|u)/i.test(x.textContent));if(mb){mb.click();return;}o.classList.remove('show','on');f.contentWindow.exitToMenu();return;}
+       if(o){o.classList.remove('show','on');return;}f.contentWindow.exitToMenu();}catch(_){w.classList.remove('on');w.innerHTML='';}return;}
+   const o=openOv();if(o&&o.id==='ovScore'){const mb=[...$('scoreBtns').querySelectorAll('button')].find(x=>/men(ü|u)/i.test(x.textContent));if(mb){mb.click();return;}}
+   if(o){o.classList.remove('on');return;}
    const r=openRules();if(r){r.classList.remove('on');return;}
    const h=hubOn();if(!h){$('bToMenu').onclick();return;}// Rommé läuft
    if(h.id!=='scrHome')showScr('scrHome');}
