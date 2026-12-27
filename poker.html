@@ -19,9 +19,10 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 .lbl b{color:#fff}
 .card{width:66px;height:96px;border:1px solid #999;border-radius:8px;background:#fff;color:#111;position:relative;box-shadow:0 2px 4px #0006;transition:transform .18s ease}
 .card.red{color:#c62828}
-.card .ci{position:absolute;left:4px;top:3px;line-height:1;font-weight:bold;font-size:20px;letter-spacing:-1px}
-.card .ci span{display:block;font-size:18px}
-.card .cc{position:absolute;right:6px;bottom:5px;font-size:34px;line-height:1}
+.card .ci{position:absolute;left:4px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:bold}
+.card .ci b{font-size:20px;letter-spacing:-1.5px}
+.card .ci span{font-size:18px}
+.card .cc{position:absolute;right:5px;bottom:5px;font-size:32px;line-height:1}
 .card.back{background:repeating-linear-gradient(45deg,#2c4f86,#2c4f86 5px,#3a62a3 5px,#3a62a3 10px);border-color:#cfd6e6}
 #me .card{cursor:pointer}
 #me .card.mark{transform:translateY(-22px);box-shadow:0 0 0 4px #ffd54a,0 2px 6px #000a}
@@ -139,7 +140,7 @@ function planBot(now){if(!SHOWBOT||TUT||!S||S.phase!=='draw')return;clearTimeout
   if(now||LEVEL==='leicht')run();else planT=setTimeout(run,120);}
 // ---------- Anzeige ----------
 function cardEl(c,up=true){const d=document.createElement('div');if(!up){d.className='card back';return d;}
-  d.className='card'+(c.s>=2?' red':'');d.innerHTML=`<div class="ci">${RN[c.r]}<span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
+  d.className='card'+(c.s>=2?' red':'');d.innerHTML=`<div class="ci"><b>${RN[c.r]}</b><span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
 function render(){const me=$('me'),bot=$('bot');me.innerHTML='';bot.innerHTML='';
   S.me.forEach((c,i)=>{const e=cardEl(c);if(S.mark.has(i))e.classList.add('mark');if(S.phase==='done'&&S.win0&&S.win0.includes(c))e.classList.add('win');
     e.onclick=()=>{if(S.phase!=='draw')return;if(TUT&&TS().need!=='mark'){tmsg(TS().need==='go'?'Tippe jetzt auf TAUSCHEN.':'Lies erst den Hinweis.');return;}S.mark.has(i)?S.mark.delete(i):S.mark.add(i);HAP('tick');render();planBot();if(TUT)tutCheckMark(c);};me.appendChild(e);});

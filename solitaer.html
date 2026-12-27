@@ -16,11 +16,13 @@ html,body{margin:0;height:100%;background:#1e3d2a;color:#fff;font-family:Arial,H
 #table{position:relative;flex:1;touch-action:none}
 #bUndo{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:30}
 .slot{position:absolute;width:var(--cw);height:var(--ch);border:1.5px dashed #4a8a5a;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#4a8a5a;font-size:22px}
+#stockSlot{border:2px solid #6fae7f;color:#cfe8d5;font-size:34px;cursor:pointer}
 .card{position:absolute;width:var(--cw);height:var(--ch);border:1px solid #999;border-radius:6px;background:#fff;color:#111;box-shadow:0 1px 2px #0005;transition:left .18s ease,top .18s ease}
 .card.red{color:#c62828}
-.card .ci{position:absolute;left:3px;top:2px;line-height:1;font-weight:bold;font-size:17px;letter-spacing:-1px;white-space:nowrap}
-.card .ci span{font-size:15px;margin-left:1px}
-.card .cc{position:absolute;right:4px;bottom:3px;font-size:26px;line-height:1}
+.card .ci{position:absolute;left:3px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:bold}
+.card .ci b{font-size:calc(var(--cw)*.3);letter-spacing:-1.5px}
+.card .ci span{font-size:calc(var(--cw)*.27)}
+.card .cc{position:absolute;right:4px;bottom:3px;font-size:calc(var(--cw)*.5);line-height:1}
 .card.back{background:repeating-linear-gradient(45deg,#2c4f86,#2c4f86 4px,#3a62a3 4px,#3a62a3 8px);border-color:#cfd6e6}
 .card.gone{opacity:0}
 .card.drop{box-shadow:0 0 0 3px #ffd54a}
@@ -97,20 +99,21 @@ function layout(){const W=$('table').clientWidth,cw=Math.min(54,Math.floor((W-6*
   const x=i=>Math.round(i*(cw+gap));const top=ch+22+6*Math.round(ch*0.1);L={cw,ch,x,top,tabY:top+ch+16,H:$('table').clientHeight};}
 function cardEl(c){const d=document.createElement('div');d.dataset.id=c.id;
   if(!c.up){d.className='card back';return d;}d.className='card'+(red(c)?' red':'');
-  d.innerHTML=`<div class="ci">${RN[c.r]}<span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
+  d.innerHTML=`<div class="ci"><b>${RN[c.r]}</b><span>${SU[c.s]}</span></div><div class="cc">${SU[c.s]}</div>`;return d;}
 function render(){layout();const T=$('table');[...T.querySelectorAll('.card,.slot')].forEach(e=>e.remove());
   const add=(el,x,y,z)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.zIndex=z;T.appendChild(el);return el;};
   // Stapel und Ablage
   const st=document.createElement('div');st.className='slot';st.id='stockSlot';st.textContent=G.stock.length?'':'↻';add(st,L.x(6),L.top,0);
   if(G.stock.length){const b=cardEl({up:false});b.id='stockCard';add(b,L.x(6),L.top,1);}
-  const ws=G.waste,show=Math.min(DRAW(),G.drawn||1,ws.length);
-  ws.forEach((c,i)=>{const k=i-(ws.length-show);const e=cardEl(c);e.dataset.src='w';add(e,L.x(4)+Math.max(0,k)*Math.round(L.cw*0.32),L.top,10+i);});
+  // Ablage direkt neben dem Stapel: die letzten 3 Karten versetzt, oberste rechts
+  const ws=G.waste,show=Math.min(3,ws.length),off=Math.round(L.cw*0.3),base=L.x(5)-2*off;
+  ws.forEach((c,i)=>{const k=i-(ws.length-show);const e=cardEl(c);e.dataset.src='w';add(e,base+Math.max(0,k)*off,L.top,10+i);});
   for(let f=0;f<4;f++){const s=document.createElement('div');s.className='slot';s.dataset.f=f;s.textContent='A';add(s,L.x(f),L.top,0);
     G.found[f].forEach((c,i)=>{const e=cardEl(c);e.dataset.src='f'+f;e.dataset.f=f;add(e,L.x(f),L.top,10+i);});}
   // Tableau: Abstände passen sich der Höhe an
   for(let t=0;t<7;t++){const col=G.tab[t];const s=document.createElement('div');s.className='slot';s.dataset.t=t;add(s,L.x(t),L.tabY,0);
     const nd=col.filter(c=>!c.up).length,nu=col.length-nd,avail=L.H-L.tabY-L.ch-30;
-    let du=Math.round(L.ch*0.3),dd=Math.round(L.ch*0.1);if(nu>1&&dd*nd+du*(nu-1)>avail)du=Math.max(12,(avail-dd*nd)/(nu-1));
+    let du=Math.round(L.ch*0.42);if(col.length>1&&du*(col.length-1)>avail)du=Math.max(12,avail/(col.length-1));const dd=du;
     let y=L.tabY;col.forEach((c,i)=>{const e=cardEl(c);e.dataset.src='t'+t;e.dataset.t=t;e.dataset.i=i;add(e,L.x(t),y,10+i);y+=c.up?du:dd;});}
   $('bUndo').style.display=UNDO()?'':'none';$('bUndo').disabled=!HIST.length;
   $('info').textContent=TUT?'Tutorial':`Züge: ${moves}`;save();if(TUT)tutHl();}
@@ -159,7 +162,7 @@ T.addEventListener('pointerdown',e=>{if(!G)return;
   try{T.setPointerCapture(e.pointerId);}catch(_){}});
 T.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
   if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.moved=true;
-    const g=$('ghost');g.innerHTML='';const du=Math.round(L.ch*0.3);
+    const g=$('ghost');g.innerHTML='';const du=Math.round(L.ch*0.42);
     drag.pk.cards.forEach((c,i)=>{const ce=cardEl(c);ce.style.left='0px';ce.style.top=i*du+'px';g.appendChild(ce);
       const orig=T.querySelector(`.card[data-id="${c.id}"]`);if(orig)orig.classList.add('gone');});}
   const g=$('ghost');g.style.left=(e.clientX-drag.ox)+'px';g.style.top=(e.clientY-drag.oy)+'px';
